@@ -1,0 +1,41 @@
+.gacha-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+  position: relative;
+  z-index: 5;
+}
+
+#gacha-canvas {
+  background: radial-gradient(circle, #fdf6e3, #e0cda9);
+  border-radius: 12px;
+  position: relative;
+  z-index: 10;
+
+  box-shadow: 0 0 20px rgba(0,0,0,0.15);
+}
+
+@media (max-width: 768px) {
+  #gacha-canvas {
+    width: 360px;
+    height: 540px;
+  }
+}
+.gacha-button {
+  margin-top: 1rem;
+  padding: 12px 32px;
+  font-size: 20px;
+  font-weight: bold;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  background: gold;
+  box-shadow: 0 4px 0 #b8860b;
+  transition: 0.2s;
+}
+
+.gacha-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #b8860b;
+}
