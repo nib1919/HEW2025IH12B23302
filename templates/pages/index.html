@@ -1,0 +1,61 @@
+{% extends "layout/base.html" %}
+
+{% block title %}ホーム | デジタル昭和横丁{% endblock %}
+
+{% block content %}
+
+<section class="main-visual">
+    <img src="{{ url_for('static', filename='img/mv.png') }}" alt="メインビジュアル">
+</section>
+
+<div class="main-visual-bar">
+  <img src="{{ url_for('static', filename='img/under-mv.jpg') }}">
+</div>
+
+<section class="banner-area">
+  <div class="banner-wrapper">
+    <img src="{{ url_for('static', filename='img/banner1.jpg') }}" class="banner">
+    <img src="{{ url_for('static', filename='img/banner2.jpg') }}" class="banner">
+    <img src="{{ url_for('static', filename='img/banner3.jpg') }}" class="banner">
+
+    <img src="{{ url_for('static', filename='img/banner1.jpg') }}" class="banner">
+    <img src="{{ url_for('static', filename='img/banner2.jpg') }}" class="banner">
+    <img src="{{ url_for('static', filename='img/banner3.jpg') }}" class="banner">
+  </div>
+</section>
+
+<section class="items-area">
+    <h2>今月のおすすめ</h2>
+
+    <div class="items-grid">
+        {% for item in recommended %}
+        <div class="item-card">
+            <a href="{{ url_for('product') }}?id={{ item['pID'] }}">
+                <img src="{{ url_for('static', filename='img/products/' ~ item['image']) }}"
+                     alt="{{ item['pName'] }}">
+            </a>
+            <p class="item-desc">{{ item['pName'] }}</p>
+            <p class="item-price">¥{{ item['price'] }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="items-area">
+    <h2>商品一覧</h2>
+
+    <div class="items-grid">
+        {% for p in all_products %}
+        <div class="item-card">
+            <a href="{{ url_for('product') }}?id={{ p['pID'] }}">
+                <img src="{{ url_for('static', filename='img/products/' ~ p['image']) }}"
+                     alt="{{ p['pName'] }}">
+            </a>
+            <p class="item-desc">{{ p['pName'] }}</p>
+            <p class="item-price">¥{{ p['price'] }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}
