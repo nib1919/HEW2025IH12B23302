@@ -68,3 +68,4 @@ SET pDescription =
 30本セットなので、シェアにもまとめ買いにも便利なサイズとなっています。'
 WHERE pID = 1;
 
+pip install Flask Flask-Mail Werkzeug MarkupSafe

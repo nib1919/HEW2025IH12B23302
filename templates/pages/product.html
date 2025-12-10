@@ -7,13 +7,16 @@
 <div class="background-product">
   <section class="product-page">
 
+    <!-- 商品画像 -->
     <div class="product-image">
       <img src="{{ url_for('static', filename='img/products/' ~ product['image']) }}"
            alt="{{ product['pName'] }}">
     </div>
 
+    <!-- 商品情報 -->
     <div class="product-info">
 
+      <!-- パンくず -->
       <nav class="breadcrumb inside">
         <a href="{{ url_for('index') }}">トップ</a> ＞
         <a href="#">商品一覧</a> ＞
@@ -36,19 +39,23 @@
         {{ product['stock'] if 'stock' in product.keys() and product['stock'] is not none else 50 }}
       </p>
 
+      <!-- カート追加フォーム -->
+      <form action="{{ url_for('add_to_cart', pID=product['pID']) }}" method="post">
       <label class="quantity-label">
         数量:
-        <select class="quantity-select">
+        <select name="quantity">
           {% for i in range(1, 201) %}
           <option value="{{ i }}">{{ i }}</option>
           {% endfor %}
         </select>
       </label>
-
-      <button class="add-cart-btn">
+    
+      <button type="submit" class="add-cart-btn">
         <img src="{{ url_for('static', filename='img/icons/icon-cart.png') }}" alt="">
         かごに入れる
       </button>
+    </form>
+
 
     </div>
 

@@ -1,0 +1,55 @@
+{% extends "layout/base.html" %}
+
+{% block title %}商品追加 | デジタル昭和横丁{% endblock %}
+
+{% block content %}
+
+<div class="admin-container">
+
+    <h1 class="admin-title">商品追加</h1>
+
+    <form method="post" enctype="multipart/form-data" class="admin-form">
+
+        <div class="form-group">
+            <label>タグ</label>
+            <select name="tagID" required>
+                {% for t in tags %}
+                <option value="{{ t.tagID }}">{{ t.tagName }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>商品名</label>
+            <input type="text" name="pName" required>
+        </div>
+
+        <div class="form-group">
+            <label>価格</label>
+            <input type="number" name="price" required min="1">
+        </div>
+
+        <div class="form-group">
+            <label>説明</label>
+            <textarea name="pDescription" rows="5" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>国</label>
+            <input type="text" name="country" required>
+        </div>
+
+        <div class="form-group">
+            <label>商品画像</label>
+            <input type="file" name="image" accept="image/*">
+        </div>
+
+        <div class="admin-actions">
+            <button type="submit" class="admin-save-btn">保存</button>
+            <a href="{{ url_for('product_list') }}" class="admin-back-btn">商品一覧へ戻る</a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
