@@ -1,25 +1,15 @@
-/* ===========================================
-   1. ハンバーガーメニュー
-=========================================== */
+// const userMenu = document.getElementById("userMenu");
+// const trigger = document.querySelector(".hamburger");
+
+// trigger.addEventListener("click", () => {
+//   userMenu.style.display = 
+//     userMenu.style.display === "flex" ? "none" : "flex";
+// });
 
 const menuBtn = document.getElementById("menuBtn");
 const dropdown = document.getElementById("dropdownMenu");
 
 menuBtn.addEventListener("click", () => {
-  dropdown.style.display =
-    dropdown.style.display === "flex" ? "none" : "flex";
-});
-
-document.addEventListener("click", (e) => {
-  if (!menuBtn.contains(e.target) && !dropdown.contains(e.target)) {
-    dropdown.style.display = "none";
-  }
-});
-
-
-/* ===========================================
-   2. PARTIAL CAROUSEL（20%-60%-20%）
-=========================================== */
 
 const wrapper = document.querySelector(".banner-wrapper");
 let slides = document.querySelectorAll(".banner");
@@ -100,4 +90,13 @@ dots.forEach((dot, i) => {
     clearInterval(interval);
     interval = setInterval(slide, 2000);
   });
+    dropdown.style.display = 
+        dropdown.style.display === "flex" ? "none" : "flex";
+});
+
+
+document.addEventListener("click", (e) => {
+    if (!menuBtn.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.style.display = "none";
+    }
 });
