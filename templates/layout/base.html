@@ -7,7 +7,6 @@
   <title>{% block title %}デジタル昭和横丁{% endblock %}</title>
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/game-gacha.css') }}">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,32 +17,43 @@
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
 </head>
 
-<body>
+<body class="{% block body_class %}{% endblock %}">
 
   {% include 'layout/header.html' %}
 
+  <!-- ⭐ DROPDOWN MENU -->
   <div class="dropdown-menu" id="userMenu">
     <ul>
+
+      <!-- clickable -->
       <li>
-        <img src="{{ url_for('static', filename='img/icons/icon-cart.png') }}" alt="">
-        買い物かご
+        <a href="{{ url_for('cart') }}">
+          <img src="{{ url_for('static', filename='img/icons-cart-w.png') }}">
+          買い物かご
+        </a>
       </li>
-      <li>
-        <img src="{{ url_for('static', filename='img/icons/icon-history.png') }}" alt="">
+
+      <!-- not clickable -->
+      <li class="wip">
+        <img src="{{ url_for('static', filename='img/icons/icon-history.png') }}">
         購入履歴
       </li>
-      <li>
-        <img src="{{ url_for('static', filename='img/icons/icon-game.png') }}" alt="">
+
+      <li class="wip">
+        <img src="{{ url_for('static', filename='img/icons/icon-game.png') }}">
         ミニゲーム
       </li>
-      <li>
-        <img src="{{ url_for('static', filename='img/icons/icon-info.png') }}" alt="">
+
+      <li class="wip">
+        <img src="{{ url_for('static', filename='img/icons/icon-info.png') }}">
         お知らせ
       </li>
-      <li>
-        <img src="{{ url_for('static', filename='img/icons/icon-fav.png') }}" alt="">
+
+      <li class="wip">
+        <img src="{{ url_for('static', filename='img/icons/icon-fav.png') }}">
         お気に入り
       </li>
+
     </ul>
   </div>
 
@@ -52,12 +62,6 @@
   </main>
 
   {% include 'layout/footer.html' %}
-
-  <div id="banner-data"
-       data-banner1="{{ url_for('static', filename='img/banner1.jpg') }}"
-       data-banner2="{{ url_for('static', filename='img/banner2.jpg') }}"
-       data-banner3="{{ url_for('static', filename='img/banner3.jpg') }}">
-  </div>
 
   {% block scripts %}
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>

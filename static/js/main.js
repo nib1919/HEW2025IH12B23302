@@ -70,7 +70,7 @@ function slide() {
   updateDots();
 }
 
-let interval = setInterval(slide, 2000);
+let interval = setInterval(slide, 4000);
 
 
 /* ----- 無限ループの切替処理 ----- */

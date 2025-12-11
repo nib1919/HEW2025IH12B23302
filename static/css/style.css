@@ -140,6 +140,7 @@ body {
  ********************************************************************/
 .dropdown-menu {
   position: absolute;
+  pointer-events: auto;
   top: 60px;
   left: 10px;
   width: 200px;
@@ -149,7 +150,7 @@ body {
   display: none;
   flex-direction: column;
   padding: 0.5rem 0;
-  z-index: 999;
+  z-index: 9999;
 }
 
 .dropdown-menu ul li {
@@ -168,6 +169,19 @@ body {
   background: rgba(255, 255, 255, 0.15);
 }
 
+.dropdown-menu ul li a {
+  pointer-events: auto;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  padding: 0.5rem 0;
+}
+
+.wip {
+  color: #999;
+}
 
 
 /********************************************************************
@@ -179,6 +193,17 @@ body {
 
 .main-visual img {
   width: 100%;
+  display: block;
+}
+
+.main-visual-bar {
+  width: 100%;
+  display: block;
+}
+
+.main-visual-bar img {
+  width: 100%;
+  height: auto;
   display: block;
 }
 
@@ -229,7 +254,6 @@ body {
 
 .dot.active {
   background: #fff;
-  transform: scale(1.2);
 }
 
 
