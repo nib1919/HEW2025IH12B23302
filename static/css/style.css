@@ -131,7 +131,6 @@ body {
 --------------------------------------------------- */
 /* ============================
    DROPDOWN MENU
-============================ */
 .dropdown-menu {
   position: absolute;
   top: 60px;                 /* adjust if header becomes taller/shorter */
@@ -274,6 +273,65 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+.footer {
+  background-color: #213e66;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  width: 100%;
+  box-sizing: border-box;
+  color: #fff;
+  margin-top: 4rem; /* 保持与内容的间距 */
+}
+
+.footer-col {
+  flex: 1;
+  min-width: 200px;
+  margin-bottom: 1.5rem;
+}
+
+.footer-col h4 {
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+
+.footer-col ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+.footer-col a {
+  color: #ddd;
+  text-decoration: none;
+  display: block;
+  padding: 3px 0;
+}
+
+.footer-col a:hover {
+  color: #ffd83a;
+}
+
+.sns-icons {
+  display: flex;
+  gap: 0.8rem;
+  font-size: 1.8rem;
+}
+
+.sns-icons a {
+  color: #fff;
+  transition: 0.2s;
+}
+
+.sns-icons a:hover {
+  color: #ffd83a;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .footer {
   max-width: 90%;
   margin-left: auto;
   margin-right: auto;

@@ -9,20 +9,19 @@
 </section>
 
 <div class="main-visual-bar">
-  <img src="{{ url_for('static', filename='img/under-mv.jpg') }}">
+    <img src="{{ url_for('static', filename='img/under-mv.jpg') }}">
 </div>
 
 <section class="banner-area">
-  <div class="banner-wrapper">
-    <img src="{{ url_for('static', filename='img/banner1.jpg') }}" class="banner">
-    <img src="{{ url_for('static', filename='img/banner2.jpg') }}" class="banner">
-    <img src="{{ url_for('static', filename='img/banner3.jpg') }}" class="banner">
+    <div class="banner-wrapper">
+        <div class="banner"><img src="{{ url_for('static', filename='img/banner1.jpg') }}"></div>
+        <div class="banner"><img src="{{ url_for('static', filename='img/banner2.jpg') }}"></div>
+        <div class="banner"><img src="{{ url_for('static', filename='img/banner3.jpg') }}"></div>
+    </div>
 
-    <img src="{{ url_for('static', filename='img/banner1.jpg') }}" class="banner">
-    <img src="{{ url_for('static', filename='img/banner2.jpg') }}" class="banner">
-    <img src="{{ url_for('static', filename='img/banner3.jpg') }}" class="banner">
-  </div>
+    <div class="banner-dots"></div>
 </section>
+
 
 <section class="items-area">
     <h2>今月のおすすめ</h2>
@@ -31,8 +30,7 @@
         {% for item in recommended %}
         <div class="item-card">
             <a href="{{ url_for('product') }}?id={{ item['pID'] }}">
-                <img src="{{ url_for('static', filename='img/products/' ~ item['image']) }}"
-                     alt="{{ item['pName'] }}">
+                <img src="{{ url_for('static', filename='img/products/' ~ item['image']) }}" alt="{{ item['pName'] }}">
             </a>
             <p class="item-desc">{{ item['pName'] }}</p>
             <p class="item-price">¥{{ item['price'] }}</p>
@@ -48,8 +46,7 @@
         {% for p in all_products %}
         <div class="item-card">
             <a href="{{ url_for('product') }}?id={{ p['pID'] }}">
-                <img src="{{ url_for('static', filename='img/products/' ~ p['image']) }}"
-                     alt="{{ p['pName'] }}">
+                <img src="{{ url_for('static', filename='img/products/' ~ p['image']) }}" alt="{{ p['pName'] }}">
             </a>
             <p class="item-desc">{{ p['pName'] }}</p>
             <p class="item-price">¥{{ p['price'] }}</p>
