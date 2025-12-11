@@ -1,6 +1,9 @@
-/* ===========================================
+/* ==========================================================
    1. ハンバーガーメニュー
-=========================================== */
+   ----------------------------------------------------------
+   メニューボタンを押すとドロップダウンが開閉する。
+   画面のどこかをクリックすると閉じる。
+========================================================== */
 
 const menuBtn = document.getElementById("menuBtn");
 const dropdown = document.getElementById("dropdownMenu");
@@ -17,87 +20,35 @@ document.addEventListener("click", (e) => {
 });
 
 
-/* ===========================================
-   2. PARTIAL CAROUSEL（20%-60%-20%）
-=========================================== */
+/* ==========================================================
+   2. 無限カルーセル（50vw × 3枚 × 2セット）
+   ----------------------------------------------------------
+   ・CSS の animation を使って横にスライド
+   ・バナー上にマウスを乗せるとスライドが一時停止
+========================================================== */
 
-const wrapper = document.querySelector(".banner-wrapper");
-let slides = document.querySelectorAll(".banner");
+const carousel = document.getElementById("carousel");
 
-// 複製して無限ループを実現（前後に clone）
-const firstClone = slides[0].cloneNode(true);
-const lastClone = slides[slides.length - 1].cloneNode(true);
+/* --- ホバーでスライド停止 --- */
+carousel.addEventListener("mouseenter", () => {
+  carousel.style.animationPlayState = "paused";
+});
 
-wrapper.appendChild(firstClone);
-wrapper.insertBefore(lastClone, slides[0]);
-
-// clone 後に再取得
-slides = document.querySelectorAll(".banner");
-
-let index = 1;  // 最初は clone 後の「本物1枚目」位置
-const slideWidth = 62; // 60vw + margin の合計
-
-wrapper.style.transform = `translateX(-${index * slideWidth}vw)`;
-
-
-/* ----- ナビゲーション点（ドット） ----- */
-
-const dotsContainer = document.querySelector(".banner-dots");
-const realSlideCount = slides.length - 2; // クローン抜きの枚数
-
-for (let i = 0; i < realSlideCount; i++) {
-  const dot = document.createElement("span");
-  dot.classList.add("dot");
-  if (i === 0) dot.classList.add("active");
-  dotsContainer.appendChild(dot);
-}
-
-const dots = document.querySelectorAll(".dot");
-
-function updateDots() {
-  dots.forEach(dot => dot.classList.remove("active"));
-  dots[(index - 1 + realSlideCount) % realSlideCount].classList.add("active");
-}
-
-
-/* ----- 自動スライド ----- */
-
-function slide() {
-  index++;
-  wrapper.style.transition = "transform 0.6s ease";
-  wrapper.style.transform = `translateX(-${index * slideWidth}vw)`;
-
-  updateDots();
-}
-
-let interval = setInterval(slide, 4000);
-
-
-/* ----- 無限ループの切替処理 ----- */
-wrapper.addEventListener("transitionend", () => {
-  if (slides[index].isSameNode(firstClone)) {
-    wrapper.style.transition = "none";
-    index = 1; // 最初の本物へ
-    wrapper.style.transform = `translateX(-${index * slideWidth}vw)`;
-  }
-
-  if (slides[index].isSameNode(lastClone)) {
-    wrapper.style.transition = "none";
-    index = realSlideCount; // 最後の本物へ
-    wrapper.style.transform = `translateX(-${index * slideWidth}vw)`;
-  }
+/* --- ホバー解除で再開 --- */
+carousel.addEventListener("mouseleave", () => {
+  carousel.style.animationPlayState = "running";
 });
 
 
-/* ----- ドットクリックで移動 ----- */
-dots.forEach((dot, i) => {
-  dot.addEventListener("click", () => {
-    index = i + 1;
-    wrapper.style.transition = "transform 0.6s ease";
-    wrapper.style.transform = `translateX(-${index * slideWidth}vw)`;
-    updateDots();
+/* ==========================================================
+   ※ 注意：
+   このカルーセルは CSS の keyframes（slide）で
+   アニメーションしているため、
+   JavaScript 側では速度や遷移を直接制御していない。
 
-    clearInterval(interval);
-    interval = setInterval(slide, 2000);
-  });
-});
+   速度を変更したい場合は style.css 内の:
+
+      animation: slide 20s linear infinite;
+
+   の "20s" を変更すること。
+========================================================== */

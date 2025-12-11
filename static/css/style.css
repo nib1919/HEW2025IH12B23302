@@ -138,19 +138,28 @@ body {
 /********************************************************************
  *  2. ドロップダウンメニュー
  ********************************************************************/
+/* Dropdown anchored to hamburger */
+.menu-wrapper {
+  position: relative;
+}
+
 .dropdown-menu {
   position: absolute;
-  pointer-events: auto;
-  top: 60px;
-  left: 10px;
+  top: 100%;
+  left: 0;
   width: 200px;
+
   background: rgba(33, 62, 102, 0.9);
-  border: 3px solid white;
-  border-radius: 10px;
+  border: 2px solid white;
+  /* border-radius: 10px; */
+
   display: none;
   flex-direction: column;
-  padding: 0.5rem 0;
-  z-index: 9999;
+
+  padding: 0.5rem;
+  z-index: 99999;
+
+  font-size: 1.1em;
 }
 
 .dropdown-menu ul li {
@@ -161,8 +170,8 @@ body {
 }
 
 .dropdown-menu img {
-  width: 20px;
-  height: 20px;
+  width: 30px;
+  height: 30px;
 }
 
 .dropdown-menu li:hover {
@@ -210,50 +219,44 @@ body {
 
 
 /********************************************************************
- *  4. BANNER（カルーセル）
+ *  4. バナー（カルーセル） 50vw
  ********************************************************************/
 .banner-area {
-  width: 100%;
   overflow: hidden;
+  width: 100vw;
   margin: 3rem 0;
+  position: relative;
 }
 
-.banner-wrapper {
+.carousel {
   display: flex;
-  align-items: center;
-  transition: transform 0.6s ease;
+  width: 200%;
+  animation: slide 30s linear infinite; /* 速度調整 */
+}
+
+.banner-track {
+  display: flex;
+  width: 100%;
+  padding-left: 0.5rem;
 }
 
 .banner {
-  flex: 0 0 60vw;
-  margin: 0 1vw;
+  width: 50vw;
+  height: 400px;
+  padding-right: 1rem;
+  object-fit: cover;
 }
 
 .banner img {
-  width: 100%;
-  height: 400px;
-  object-fit: cover;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
-.banner-dots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 1rem;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #fff5;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.dot.active {
-  background: #fff;
+/********************************************************************
+ *  アニメーション
+ ********************************************************************/
+@keyframes slide {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
 }
 
 
@@ -283,7 +286,7 @@ body {
 .item-card {
   width: calc(33.333% - 4rem);
   max-width: 360px;
-  text-align: center;
+  text-align: left;
   color: #333;
 }
 
@@ -293,18 +296,27 @@ body {
   border: 8px solid #bb1616;
 }
 
+.item-card p {
+  line-height: 1.5rem;
+  padding: 0;
+  margin: 0;
+}
+
 .item-desc {
   color: white;
   font-size: 1.25rem;
-  margin-top: 0.8rem;
+  margin-top: 1rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .item-price {
-  color: #fbb402;
+  color: #ffd83a;
   font-weight: 900;
+}
+.item-price-tax {
+  font-size: 0.8em;
 }
 
 /* レスポンシブ */
@@ -598,16 +610,16 @@ body {
 ============================ */
 .footer {
   background-color: #213e66;
-  padding: 2rem 1rem;
+  padding: 2rem 3rem;
   display: flex;
+  font-size: 0.8rem;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
-
   width: 100%;
   box-sizing: border-box;
   color: #fff;
-  margin-top: 4rem; /* 保持与内容的间距 */
+  margin-top: 4rem;
 }
 
 .footer-col {
@@ -618,7 +630,7 @@ body {
 
 .footer-col h4 {
   margin-bottom: 1rem;
-  font-size: 1.2rem;
+  font-size: 1rem;
 }
 
 .footer-col ul {

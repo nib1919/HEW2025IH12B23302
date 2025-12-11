@@ -21,42 +21,6 @@
 
   {% include 'layout/header.html' %}
 
-  <!-- ⭐ DROPDOWN MENU -->
-  <div class="dropdown-menu" id="userMenu">
-    <ul>
-
-      <!-- clickable -->
-      <li>
-        <a href="{{ url_for('cart') }}">
-          <img src="{{ url_for('static', filename='img/icons-cart-w.png') }}">
-          買い物かご
-        </a>
-      </li>
-
-      <!-- not clickable -->
-      <li class="wip">
-        <img src="{{ url_for('static', filename='img/icons/icon-history.png') }}">
-        購入履歴
-      </li>
-
-      <li class="wip">
-        <img src="{{ url_for('static', filename='img/icons/icon-game.png') }}">
-        ミニゲーム
-      </li>
-
-      <li class="wip">
-        <img src="{{ url_for('static', filename='img/icons/icon-info.png') }}">
-        お知らせ
-      </li>
-
-      <li class="wip">
-        <img src="{{ url_for('static', filename='img/icons/icon-fav.png') }}">
-        お気に入り
-      </li>
-
-    </ul>
-  </div>
-
   <main>
     {% block content %}{% endblock %}
   </main>

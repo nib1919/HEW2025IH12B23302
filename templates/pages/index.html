@@ -13,18 +13,26 @@
 </div>
 
 <section class="banner-area">
-    <div class="banner-wrapper">
-        <div class="banner"><img src="{{ url_for('static', filename='img/banner1.jpg') }}"></div>
-        <div class="banner"><img src="{{ url_for('static', filename='img/banner2.jpg') }}"></div>
-        <div class="banner"><img src="{{ url_for('static', filename='img/banner3.jpg') }}"></div>
+
+  <div class="carousel" id="carousel">
+    <div class="banner-track">
+      <img src="/static/img/banner1.jpg" class="banner">
+      <img src="/static/img/banner2.jpg" class="banner">
+      <img src="/static/img/banner3.jpg" class="banner">
     </div>
-    <div class="banner-dots"></div>
+
+    <div class="banner-track">
+      <img src="/static/img/banner1.jpg" class="banner">
+      <img src="/static/img/banner2.jpg" class="banner">
+      <img src="/static/img/banner3.jpg" class="banner">
+    </div>
+  </div>
+
 </section>
 
 
 <section class="items-area">
     <h2>今月のおすすめ</h2>
-
     <div class="items-grid">
         {% for item in recommended %}
         <div class="item-card">
@@ -32,15 +40,15 @@
                 <img src="{{ url_for('static', filename='img/products/' ~ item['image']) }}" alt="{{ item['pName'] }}">
             </a>
             <p class="item-desc">{{ item['pName'] }}</p>
-            <p class="item-price">¥{{ item['price'] }}</p>
+            <p class="item-price">¥{{ item['price'] }}<span class="item-price-tax">（税込み）</span></p>
         </div>
         {% endfor %}
     </div>
 </section>
 
+
 <section class="items-area">
     <h2>商品一覧</h2>
-
     <div class="items-grid">
         {% for p in all_products %}
         <div class="item-card">

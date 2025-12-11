@@ -1,12 +1,12 @@
 {% extends "layout/base.html" %}
 
-{% block title %}カート | デジタル昭和横丁{% endblock %}
+{% block title %}買い物かご | デジタル昭和横丁{% endblock %}
 
 {% block content %}
 
 <div class="cart-container">
 
-    <h1 class="cart-title">🛒 ショッピングカート</h1>
+    <h1 class="cart-title">買い物かご</h1>
 
     {% if items %}
         {% for item in items %}
@@ -54,7 +54,7 @@
         </div>
 
     {% else %}
-        <p class="empty-cart">カートに商品がありません。</p>
+        <p class="empty-cart">買い物かごに商品がありません。</p>
     {% endif %}
 
     <!-- Flash メッセージ -->
