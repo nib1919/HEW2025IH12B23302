@@ -34,7 +34,7 @@ ul, ol {
 }
 
 body {
-  background-color: #ad6e45;
+  background-color: #b57c57;
   color: white;
   font-family: "Zen Maru Gothic", sans-serif;
   font-weight: 500;
@@ -47,6 +47,7 @@ body {
  *  1. HEADER（ヘッダー＆ナビゲーション）
  ********************************************************************/
 .header {
+  background-color: #ad6e45;
   padding: 0rem 1rem;
 }
 
@@ -77,6 +78,9 @@ body {
   background: none;
   border: none;
   cursor: pointer;
+  position: relative;
+  z-index: 10010;
+  pointer-events: auto;
 }
 
 .hamburger img {
@@ -133,12 +137,31 @@ body {
   color: var(--accent);
 }
 
+/* ロゴ + ハンバーガーを横並び */
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.logo {
+  height: 28px;
+  width: auto;
+  cursor: pointer;
+}
+
+/* ハンバーガーの整列 */
+.hamburger img {
+  height: 24px;
+  width: auto;
+}
+
+
 
 
 /********************************************************************
  *  2. ドロップダウンメニュー
  ********************************************************************/
-/* Dropdown anchored to hamburger */
 .menu-wrapper {
   position: relative;
 }
@@ -151,7 +174,6 @@ body {
 
   background: rgba(33, 62, 102, 0.9);
   border: 2px solid white;
-  /* border-radius: 10px; */
 
   display: none;
   flex-direction: column;
@@ -294,6 +316,8 @@ body {
   width: 100%;
   object-fit: cover;
   border: 8px solid #bb1616;
+  outline: 8px solid #ffd83a;
+  outline-offset: -8px;
 }
 
 .item-card p {
@@ -315,7 +339,7 @@ body {
   color: #ffd83a;
   font-weight: 900;
 }
-.item-price-tax {
+.price-tax {
   font-size: 0.8em;
 }
 
@@ -336,6 +360,10 @@ body {
 .breadcrumb {
   font-size: 0.9rem;
   margin-bottom: 1rem;
+}
+
+.breadcrumb a {
+  color: white;
 }
 
 .product-page {
@@ -379,6 +407,20 @@ body {
   font-size: 1.1rem;
   border-radius: 8px;
   cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.add-cart-btn img {
+  width: 28px;
+  height: auto;
+  display: block;
+}
+
+.add-cart-btn p {
+  font-weight: bold;
 }
 
 
@@ -412,35 +454,76 @@ body {
   object-fit: cover;
 }
 
-.cart-info { flex: 1; }
+.cart-info {
+  flex: 1;
+}
 
-.cart-price { color: #ffd83a; }
+/* --- 価格（ライト背景時は #990e0e に切り替え可） --- */
+.cart-price {
+  color: #ffd83a;
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
 
+/* ---- quantity + 更新・削除ボタンを横並び ---- */
+.cart-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0.5rem 0 1rem 0;
+}
+
+/* 数量フォームも横並び */
+.cart-quantity-form {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ---- 統一ボタンスタイル ---- */
 .cart-btn {
-  background: #b86a2e;
-  padding: 0.3rem 0.7rem;
-  border-radius: 4px;
-  color: white;
+  background: #ffd83a;     /* 統一の黄色 */
+  color: #333;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
   cursor: pointer;
+  font-size: 0.9rem;
 }
 
+/* 削除ボタン（強調赤） */
 .cart-btn.delete {
-  background: #d32f2f;
+  background: #d9534f;
+  color: white;
 }
 
+.cart-btn:hover {
+  filter: brightness(0.9);
+}
+
+/* ---- 小計 ---- */
+.cart-subtotal {
+  margin-top: 0.3rem;
+  font-weight: bold;
+}
+
+/* ---- 合計 ---- */
 .cart-total {
   margin-top: 2rem;
   text-align: center;
   font-size: 1.3rem;
 }
 
-.checkout-btn, .login-btn {
+/* ---- 決済・ログインボタン ---- */
+.checkout-btn,
+.login-btn {
   display: inline-block;
   margin-top: 1rem;
   background: #ffd83a;
   color: #333;
   padding: 0.7rem 1.4rem;
   border-radius: 6px;
+  cursor: pointer;
 }
 
 

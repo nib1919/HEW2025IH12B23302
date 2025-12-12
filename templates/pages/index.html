@@ -14,19 +14,19 @@
 
 <section class="banner-area">
 
-  <div class="carousel" id="carousel">
-    <div class="banner-track">
-      <img src="/static/img/banner1.jpg" class="banner">
-      <img src="/static/img/banner2.jpg" class="banner">
-      <img src="/static/img/banner3.jpg" class="banner">
-    </div>
+    <div class="carousel" id="carousel">
+        <div class="banner-track">
+            <img src="/static/img/banner1.jpg" class="banner">
+            <img src="/static/img/banner2.jpg" class="banner">
+            <img src="/static/img/banner3.jpg" class="banner">
+        </div>
 
-    <div class="banner-track">
-      <img src="/static/img/banner1.jpg" class="banner">
-      <img src="/static/img/banner2.jpg" class="banner">
-      <img src="/static/img/banner3.jpg" class="banner">
+        <div class="banner-track">
+            <img src="/static/img/banner1.jpg" class="banner">
+            <img src="/static/img/banner2.jpg" class="banner">
+            <img src="/static/img/banner3.jpg" class="banner">
+        </div>
     </div>
-  </div>
 
 </section>
 
@@ -40,7 +40,7 @@
                 <img src="{{ url_for('static', filename='img/products/' ~ item['image']) }}" alt="{{ item['pName'] }}">
             </a>
             <p class="item-desc">{{ item['pName'] }}</p>
-            <p class="item-price">¥{{ item['price'] }}<span class="item-price-tax">（税込み）</span></p>
+            <p class="item-price">¥{{ item['price'] }}<span class="price-tax">（税込み）</span></p>
         </div>
         {% endfor %}
     </div>
@@ -51,15 +51,19 @@
     <h2>商品一覧</h2>
     <div class="items-grid">
         {% for p in all_products %}
+        {% if p['pID'] >= 6 %}
         <div class="item-card">
             <a href="{{ url_for('product') }}?id={{ p['pID'] }}">
                 <img src="{{ url_for('static', filename='img/products/' ~ p['image']) }}" alt="{{ p['pName'] }}">
             </a>
             <p class="item-desc">{{ p['pName'] }}</p>
-            <p class="item-price">¥{{ p['price'] }}</p>
+            <p class="item-price">¥{{ p['price'] }}<span class="price-tax">（税込み）</span></p>
         </div>
+        {% endif %}
         {% endfor %}
     </div>
+
 </section>
+
 
 {% endblock %}

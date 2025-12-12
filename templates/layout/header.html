@@ -6,17 +6,14 @@
       <img src="{{ url_for('static', filename='img/logo.png') }}" alt="logo">
     </a>
 
-    <!-- Hamburger + Dropdown -->
     <div class="menu-wrapper">
       <!-- Hamburger -->
       <button class="hamburger" aria-label="メニュー" id="menuBtn">
         <img src="{{ url_for('static', filename='img/icons-hamb.png') }}" alt="menu">
       </button>
 
-      <!-- DROPDOWN MENU -->
       <div class="dropdown-menu" id="dropdownMenu">
         <ul>
-          <!-- clickable -->
           <li>
             <a href="{{ url_for('cart') }}">
               <img src="{{ url_for('static', filename='img/icons-cart-w.png') }}">
@@ -24,7 +21,6 @@
             </a>
           </li>
 
-          <!-- not clickable -->
           <li class="wip">
             <img src="{{ url_for('static', filename='img/icons-history.png') }}">
             購入履歴
