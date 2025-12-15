@@ -34,7 +34,7 @@ ul, ol {
 }
 
 body {
-  background-color: #ad6e45;
+  background-color: #b57c57;
   color: white;
   font-family: "Zen Maru Gothic", sans-serif;
   font-weight: 500;
@@ -47,6 +47,7 @@ body {
  *  1. HEADER（ヘッダー＆ナビゲーション）
  ********************************************************************/
 .header {
+  background-color: #ad6e45;
   padding: 0rem 1rem;
 }
 
@@ -77,6 +78,9 @@ body {
   background: none;
   border: none;
   cursor: pointer;
+  position: relative;
+  z-index: 10010;
+  pointer-events: auto;
 }
 
 .hamburger img {
@@ -133,23 +137,51 @@ body {
   color: var(--accent);
 }
 
+/* ロゴ + ハンバーガーを横並び */
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.logo {
+  height: 28px;
+  width: auto;
+  cursor: pointer;
+}
+
+/* ハンバーガーの整列 */
+.hamburger img {
+  height: 24px;
+  width: auto;
+}
+
+
 
 
 /********************************************************************
  *  2. ドロップダウンメニュー
  ********************************************************************/
+.menu-wrapper {
+  position: relative;
+}
+
 .dropdown-menu {
   position: absolute;
-  top: 60px;
-  left: 10px;
+  top: 100%;
+  left: 0;
   width: 200px;
+
   background: rgba(33, 62, 102, 0.9);
-  border: 3px solid white;
-  border-radius: 10px;
+  border: 2px solid white;
+
   display: none;
   flex-direction: column;
-  padding: 0.5rem 0;
-  z-index: 999;
+
+  padding: 0.5rem;
+  z-index: 99999;
+
+  font-size: 1.1em;
 }
 
 .dropdown-menu ul li {
@@ -160,14 +192,27 @@ body {
 }
 
 .dropdown-menu img {
-  width: 20px;
-  height: 20px;
+  width: 30px;
+  height: 30px;
 }
 
 .dropdown-menu li:hover {
   background: rgba(255, 255, 255, 0.15);
 }
 
+.dropdown-menu ul li a {
+  pointer-events: auto;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  padding: 0.5rem 0;
+}
+
+.wip {
+  color: #999;
+}
 
 
 /********************************************************************
@@ -182,54 +227,58 @@ body {
   display: block;
 }
 
+.main-visual-bar {
+  width: 100%;
+  display: block;
+}
+
+.main-visual-bar img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 
 
 /********************************************************************
- *  4. BANNER（カルーセル）
+ *  4. バナー（カルーセル） 50vw
  ********************************************************************/
 .banner-area {
-  width: 100%;
   overflow: hidden;
+  width: 100vw;
   margin: 3rem 0;
+  position: relative;
 }
 
-.banner-wrapper {
+.carousel {
   display: flex;
-  align-items: center;
-  transition: transform 0.6s ease;
+  width: 200%;
+  animation: slide 30s linear infinite; /* 速度調整 */
+}
+
+.banner-track {
+  display: flex;
+  width: 100%;
+  padding-left: 0.5rem;
 }
 
 .banner {
-  flex: 0 0 60vw;
-  margin: 0 1vw;
+  width: 50vw;
+  height: 400px;
+  padding-right: 1rem;
+  object-fit: cover;
 }
 
 .banner img {
-  width: 100%;
-  height: 400px;
-  object-fit: cover;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
-.banner-dots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 1rem;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #fff5;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.dot.active {
-  background: #fff;
-  transform: scale(1.2);
+/********************************************************************
+ *  アニメーション
+ ********************************************************************/
+@keyframes slide {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
 }
 
 
@@ -259,7 +308,7 @@ body {
 .item-card {
   width: calc(33.333% - 4rem);
   max-width: 360px;
-  text-align: center;
+  text-align: left;
   color: #333;
 }
 
@@ -267,20 +316,31 @@ body {
   width: 100%;
   object-fit: cover;
   border: 8px solid #bb1616;
+  outline: 8px solid #ffd83a;
+  outline-offset: -8px;
+}
+
+.item-card p {
+  line-height: 1.5rem;
+  padding: 0;
+  margin: 0;
 }
 
 .item-desc {
   color: white;
   font-size: 1.25rem;
-  margin-top: 0.8rem;
+  margin-top: 1rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .item-price {
-  color: #fbb402;
+  color: #ffd83a;
   font-weight: 900;
+}
+.price-tax {
+  font-size: 0.8em;
 }
 
 /* レスポンシブ */
@@ -300,6 +360,10 @@ body {
 .breadcrumb {
   font-size: 0.9rem;
   margin-bottom: 1rem;
+}
+
+.breadcrumb a {
+  color: white;
 }
 
 .product-page {
@@ -343,6 +407,20 @@ body {
   font-size: 1.1rem;
   border-radius: 8px;
   cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.add-cart-btn img {
+  width: 28px;
+  height: auto;
+  display: block;
+}
+
+.add-cart-btn p {
+  font-weight: bold;
 }
 
 
@@ -376,35 +454,76 @@ body {
   object-fit: cover;
 }
 
-.cart-info { flex: 1; }
+.cart-info {
+  flex: 1;
+}
 
-.cart-price { color: #ffd83a; }
+/* --- 価格（ライト背景時は #990e0e に切り替え可） --- */
+.cart-price {
+  color: #ffd83a;
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
 
+/* ---- quantity + 更新・削除ボタンを横並び ---- */
+.cart-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0.5rem 0 1rem 0;
+}
+
+/* 数量フォームも横並び */
+.cart-quantity-form {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ---- 統一ボタンスタイル ---- */
 .cart-btn {
-  background: #b86a2e;
-  padding: 0.3rem 0.7rem;
-  border-radius: 4px;
-  color: white;
+  background: #ffd83a;     /* 統一の黄色 */
+  color: #333;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
   cursor: pointer;
+  font-size: 0.9rem;
 }
 
+/* 削除ボタン（強調赤） */
 .cart-btn.delete {
-  background: #d32f2f;
+  background: #d9534f;
+  color: white;
 }
 
+.cart-btn:hover {
+  filter: brightness(0.9);
+}
+
+/* ---- 小計 ---- */
+.cart-subtotal {
+  margin-top: 0.3rem;
+  font-weight: bold;
+}
+
+/* ---- 合計 ---- */
 .cart-total {
   margin-top: 2rem;
   text-align: center;
   font-size: 1.3rem;
 }
 
-.checkout-btn, .login-btn {
+/* ---- 決済・ログインボタン ---- */
+.checkout-btn,
+.login-btn {
   display: inline-block;
   margin-top: 1rem;
   background: #ffd83a;
   color: #333;
   padding: 0.7rem 1.4rem;
   border-radius: 6px;
+  cursor: pointer;
 }
 
 
@@ -574,16 +693,16 @@ body {
 ============================ */
 .footer {
   background-color: #213e66;
-  padding: 2rem 1rem;
+  padding: 2rem 3rem;
   display: flex;
+  font-size: 0.8rem;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
-
   width: 100%;
   box-sizing: border-box;
   color: #fff;
-  margin-top: 4rem; /* 保持与内容的间距 */
+  margin-top: 4rem;
 }
 
 .footer-col {
@@ -594,7 +713,7 @@ body {
 
 .footer-col h4 {
   margin-bottom: 1rem;
-  font-size: 1.2rem;
+  font-size: 1rem;
 }
 
 .footer-col ul {

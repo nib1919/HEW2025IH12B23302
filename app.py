@@ -362,6 +362,26 @@ def checkout():
                            items=items,
                            total=total)
 
+# ---------------------------------------------------------
+#  配送について
+# ---------------------------------------------------------
+@app.route("/templates/pages/about_delivery.html")
+def about_delivery():
+    return render_template("pages/about_delivery.html")
+
+# ---------------------------------------------------------
+#  返金について
+# ---------------------------------------------------------
+@app.route("/templates/pages/refund.html")
+def refund():
+    return render_template("pages/refund.html")
+
+# ---------------------------------------------------------
+#  お問い合わせ
+# ---------------------------------------------------------
+@app.route("/templates/pages/info.html")
+def info():
+    return render_template("pages/info.html")
 
 # ---------------------------------------------------------
 #  購入確定
@@ -554,6 +574,8 @@ def delete_product(pID):
     conn.commit()
     conn.close()
     return redirect("/products")
+
+
 
 
 # =========================================================

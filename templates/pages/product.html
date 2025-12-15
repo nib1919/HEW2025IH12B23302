@@ -26,8 +26,7 @@
       <h1 class="product-title">{{ product['pName'] }}</h1>
 
       <p class="product-price">
-        ¥{{ product['price'] }}
-        <span class="small">（税込）</span>
+        ¥{{ product['price'] }}<span class="price-tax">（税込み）</span></span>
       </p>
 
       <p class="product-desc">
@@ -51,7 +50,7 @@
       </label>
     
       <button type="submit" class="add-cart-btn">
-        <img src="{{ url_for('static', filename='img/icons/icon-cart.png') }}" alt="">
+        <img src="{{ url_for('static', filename='img/icons-cart-w.png') }}" alt="">
         かごに入れる
       </button>
     </form>

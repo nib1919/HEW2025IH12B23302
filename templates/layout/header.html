@@ -6,21 +6,43 @@
       <img src="{{ url_for('static', filename='img/logo.png') }}" alt="logo">
     </a>
 
-    <!-- Hamburger -->
-    <button class="hamburger" aria-label="メニュー" id="menuBtn">
-      <img src="{{ url_for('static', filename='img/icons-hamb.png') }}" alt="menu">
-    </button>
+    <div class="menu-wrapper">
+      <!-- Hamburger -->
+      <button class="hamburger" aria-label="メニュー" id="menuBtn">
+        <img src="{{ url_for('static', filename='img/icons-hamb.png') }}" alt="menu">
+      </button>
 
-    <!-- ⭐ DROPDOWN MENU -->
-    <div class="dropdown-menu" id="dropdownMenu">
-      <ul>
-        <li><img src="{{ url_for('static', filename='img/icon-cart.png') }}">買い物かご</li>
-        <li><img src="{{ url_for('static', filename='img/icon-history.png') }}">購入履歴</li>
-        <li><img src="{{ url_for('static', filename='img/icon-game.png') }}">ミニゲーム</li>
-        <li><img src="{{ url_for('static', filename='img/icon-info.png') }}">お知らせ</li>
-        <li><img src="{{ url_for('static', filename='img/icon-fav.png') }}">お気に入り</li>
-      </ul>
-    </div>
+      <div class="dropdown-menu" id="dropdownMenu">
+        <ul>
+          <li>
+            <a href="{{ url_for('cart') }}">
+              <img src="{{ url_for('static', filename='img/icons-cart-w.png') }}">
+              買い物かご
+            </a>
+          </li>
+
+          <li class="wip">
+            <img src="{{ url_for('static', filename='img/icons-history.png') }}">
+            購入履歴
+          </li>
+
+          <li class="wip">
+            <img src="{{ url_for('static', filename='img/icons-game.png') }}">
+            ミニゲーム
+          </li>
+
+          <li class="wip">
+            <img src="{{ url_for('static', filename='img/icons-info.png') }}">
+            お知らせ
+          </li>
+
+          <li class="wip">
+            <img src="{{ url_for('static', filename='img/icons-fav.png') }}">
+            お気に入り
+          </li>
+        </ul>
+      </div>
+    </div> <!-- end .menu-wrapper -->
 
     <!-- Search Bar -->
     <form class="search-bar" action="{{ url_for('index') }}" method="get">
