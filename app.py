@@ -52,6 +52,47 @@ def get_db():
 def init_db():
     conn = get_db()
 
+    # カテゴリ
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS categories (
+        categoryID INTEGER PRIMARY KEY AUTOINCREMENT,
+        categoryName TEXT NOT NULL
+    )
+    """)
+
+    # タグ
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS tags (
+        tagID INTEGER PRIMARY KEY AUTOINCREMENT,
+        tagName TEXT NOT NULL
+    )
+    """)
+
+    # 商品テーブル
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS products (
+        pID INTEGER PRIMARY KEY AUTOINCREMENT,
+        tagID INTEGER,
+        pName TEXT NOT NULL,
+        price INTEGER NOT NULL,
+        pDescription TEXT,
+        country TEXT,
+        image TEXT,
+        FOREIGN KEY (tagID) REFERENCES tags(tagID)
+    )
+    """)
+
+    # おすすめ表示テーブル
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS recommendations (
+        recommendationID INTEGER PRIMARY KEY AUTOINCREMENT,
+        productID INTEGER NOT NULL,
+        slot INTEGER,
+        month TEXT,
+        FOREIGN KEY (productID) REFERENCES products(pID)
+    )
+    """)
+
     # carts テーブル（カート機能）
     conn.execute("""
     CREATE TABLE IF NOT EXISTS carts (
@@ -362,10 +403,38 @@ def checkout():
                            items=items,
                            total=total)
 
+# ---------------------------------------------------------
+#  配送について
+# ---------------------------------------------------------
+
+
+@app.route("/templates/pages/about_delivery.html")
+def about_delivery():
+    return render_template("pages/about_delivery.html")
+
+# ---------------------------------------------------------
+#  返金について
+# ---------------------------------------------------------
+
+
+@app.route("/templates/pages/refund.html")
+def refund():
+    return render_template("pages/refund.html")
+
+# ---------------------------------------------------------
+#  お問い合わせ
+# ---------------------------------------------------------
+
+
+@app.route("/templates/pages/info.html")
+def info():
+    return render_template("pages/info.html")
 
 # ---------------------------------------------------------
 #  購入確定
 # ---------------------------------------------------------
+
+
 @app.route("/checkout/confirm", methods=["POST"])
 def checkout_confirm():
     user_id = session.get("user_id")
