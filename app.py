@@ -624,6 +624,9 @@ def delete_product(pID):
     conn.close()
     return redirect("/products")
 
+# API　Routing
+#@app.route("/api/update/<int:pID>", methods=["POST"]) 
+
 
 # =========================================================
 #  アプリ起動
