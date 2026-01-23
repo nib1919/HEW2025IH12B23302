@@ -637,6 +637,20 @@ def delete_product(pID):
     return redirect(url_for("product_list"))
 
 
+
+# ミニゲーム入口
+@app.route("/game")
+def game():
+    return render_template("pages/game.html")
+
+# じゃんけん（とりあえずページだけ。後で実装）
+@app.route("/janken")
+def janken():
+    return render_template("pages/game-janken.html")
+
+
+
+
 # =========================================================
 #  アプリ起動
 # =========================================================
