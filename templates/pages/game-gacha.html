@@ -4,38 +4,21 @@
 
 {% block content %}
 
-<section class="gacha-page">
-  <button id="gachaBtn" class="gacha-btn">ガチャを回す</button>
+<button id="gachaBtn" type="button" data-draw-url="{{ url_for('draw') }}">
+  ガチャを回す
+</button>
 
-  <video id="gachaVideo" width="400" style="display:none">
-    <source src="{{ url_for('static', filename='mp4/gacha.mp4') }}" type="video/mp4">
-  </video>
+<br><br>
 
-  <h2 id="result" class="gacha-result"></h2>
-</section>
+<video id="gachaVideo" width="400" style="display:none">
+  <source src="{{ url_for('static', filename='/mp4/gacha.mp4') }}" type="video/mp4">
+</video>
+
+<h2 id="result"></h2>
 
 {% endblock %}
 
 {% block scripts %}
   {{ super() }}
-  <script>
-    const btn = document.getElementById("gachaBtn");
-    const video = document.getElementById("gachaVideo");
-    const result = document.getElementById("result");
-
-    btn.onclick = () => {
-      result.textContent = "";
-      video.style.display = "block";
-      video.currentTime = 0;
-      video.play();
-    };
-
-    video.onended = async () => {
-      const res = await fetch("{{ url_for('draw') }}");
-      const data = await res.json();
-      result.textContent = "報酬：" + data.reward;
-    };
-  </script>
-
-  <!-- <script src="{{ url_for('static', filename='js/game/game-gacha-canvas.js') }}"></script> -->
+  <script src="{{ url_for('static', filename='js/game/gacha.js') }}"></script>
 {% endblock %}
