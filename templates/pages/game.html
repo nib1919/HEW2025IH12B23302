@@ -9,18 +9,23 @@
 
   <div class="games-grid">
     <!-- GACHA -->
-    <a class="game-card" href="{{ url_for('gacha') }}">
-      <div class="game-card-title">ガチャ</div>
-      <div class="game-card-desc">動画 → 結果表示</div>
-      <div class="game-card-btn">プレイする</div>
-    </a>
+    <div class="games-grid-item">
+      <a class="game-card" href="{{ url_for('gacha') }}">
+
+        <img src="{{ url_for('static', filename='img/game-entrance-gacha.jpg') }}" alt="ガチャアイコン" class="game-card-icon">
+
+      </a>
+    </div>
 
     <!-- JANKEN -->
-    <a class="game-card" href="{{ url_for('janken') }}">
-      <div class="game-card-title">じゃんけん</div>
-      <div class="game-card-desc">CPUと勝負</div>
-      <div class="game-card-btn">プレイする</div>
-    </a>
+    <div class="games-grid-item">
+      <a class="game-card" href="{{ url_for('janken') }}">
+
+        <img src="{{ url_for('static', filename='img/game-entrance-janken.jpg') }}" alt="じゃんけんアイコン"
+          class="game-card-icon">
+
+      </a>
+    </div>
   </div>
 </section>
 {% endblock %}

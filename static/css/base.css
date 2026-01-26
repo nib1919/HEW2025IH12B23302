@@ -1,0 +1,49 @@
+@charset "utf-8";
+
+/********************************************************************
+ *  0. RESET・基本設定
+ ********************************************************************/
+
+/* 共通リセット */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  transition: 0.3s;
+}
+
+a { text-decoration: none; }
+p { margin: 1.25rem 0; }
+
+ul, ol {
+  list-style: none;
+  padding: 0;
+}
+
+::selection {
+  background: #990e0e;
+  color: white;
+}
+
+/* ===== Sticky Footer（コンテンツが少なくてもフッターを下に） ===== */
+html, body { height: 100%; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  background-color: #b57c57;
+  color: white;
+  font-family: "Zen Maru Gothic", sans-serif;
+  font-weight: 500;
+  min-width: 320px;
+}
+
+/* base.html の <main> に class を付ける場合 */
+/* .site-main {
+  flex: 1;
+} */
+
+/* class を付けない場合はこれでもOK（どちらか一方） */
+main { flex: 1; }
