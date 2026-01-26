@@ -1,0 +1,24 @@
+{% extends "layout/base.html" %}
+
+{% block title %}ミニゲーム | デジタル昭和横丁{% endblock %}
+
+{% block content %}
+<section class="page-container games">
+
+  <h1 class="games-title">ミニゲーム</h1>
+  <p class="games-lead">遊びたいゲームを選んでください。</p>
+
+  <div class="games-grid">
+    <!-- GACHA -->
+    <a class="game-card" href="{{ url_for('gacha') }}">
+      <img src="{{ url_for('static', filename='img/game-entrance-gacha.jpg') }}" alt="ガチャ">
+    </a>
+
+    <!-- JANKEN -->
+    <a class="game-card" href="{{ url_for('janken') }}">
+      <img src="{{ url_for('static', filename='img/game-entrance-janken.jpg') }}" alt="じゃんけん">
+    </a>
+  </div>
+
+</section>
+{% endblock %}
