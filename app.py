@@ -1,0 +1,658 @@
+from flask import (
+    Flask, render_template, request, abort, redirect,
+    url_for, flash, session, jsonify
+)
+import sqlite3
+import datetime
+import os
+import random
+
+from werkzeug.utils import secure_filename
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask_mail import Mail, Message
+
+
+# =========================================================
+#  Flask アプリ設定
+# =========================================================
+app = Flask(__name__)
+app.secret_key = "secret-key"  # セッション用キー（本番では環境変数にする）
+
+
+# =========================================================
+#  Flask-Mail 設定（注文確認メール送信用）
+#  ※本番運用ではパスワード等は.env/環境変数で管理推奨
+# =========================================================
+app.config["MAIL_SERVER"] = "smtp.gmail.com"
+app.config["MAIL_PORT"] = 587
+app.config["MAIL_USE_TLS"] = True
+app.config["MAIL_USERNAME"] = "noywwsabu@gmail.com"
+app.config["MAIL_PASSWORD"] = "dhiozismlhyrdvvp"
+app.config["MAIL_DEFAULT_SENDER"] = "noywwsabu@gmail.com"
+
+mail = Mail(app)
+
+
+# =========================================================
+#  SQLite DB 設定
+# =========================================================
+DB_PATH = os.path.join(os.path.dirname(__file__), "ec.db")
+
+UPLOAD_FOLDER = "static/img"
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif"}
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
+
+# ---------------------------------------------------------
+#  DB接続（row_factoryつき）
+# ---------------------------------------------------------
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+# ---------------------------------------------------------
+#  DB初期化（必要なテーブルが無ければ作成）
+# ---------------------------------------------------------
+def init_db():
+    conn = get_db()
+
+    # カテゴリ
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS categories (
+        categoryID INTEGER PRIMARY KEY AUTOINCREMENT,
+        categoryName TEXT NOT NULL
+    )
+    """)
+
+    # タグ
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS tags (
+        tagID INTEGER PRIMARY KEY AUTOINCREMENT,
+        tagName TEXT NOT NULL
+    )
+    """)
+
+    # 商品テーブル
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS products (
+        pID INTEGER PRIMARY KEY AUTOINCREMENT,
+        tagID INTEGER,
+        pName TEXT NOT NULL,
+        price INTEGER NOT NULL,
+        pDescription TEXT,
+        country TEXT,
+        image TEXT,
+        FOREIGN KEY (tagID) REFERENCES tags(tagID)
+    )
+    """)
+
+    # おすすめ表示テーブル
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS recommendations (
+        recommendationID INTEGER PRIMARY KEY AUTOINCREMENT,
+        productID INTEGER NOT NULL,
+        slot INTEGER,
+        month TEXT,
+        FOREIGN KEY (productID) REFERENCES products(pID)
+    )
+    """)
+
+    # carts テーブル（カート機能）
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS carts (
+        cartID INTEGER PRIMARY KEY AUTOINCREMENT,
+        userID INTEGER NOT NULL,
+        pID INTEGER NOT NULL,
+        quantity INTEGER NOT NULL,
+        added_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (pID) REFERENCES products(pID)
+    )
+    """)
+
+    # users テーブル（会員情報）
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS users (
+        userID INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+
+    # orders テーブル（注文情報）
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS orders (
+        orderID INTEGER PRIMARY KEY AUTOINCREMENT,
+        userID INTEGER NOT NULL,
+        total INTEGER NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (userID) REFERENCES users(userID)
+    )
+    """)
+
+    # order_items テーブル（注文商品）
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS order_items (
+        orderItemID INTEGER PRIMARY KEY AUTOINCREMENT,
+        orderID INTEGER NOT NULL,
+        pID INTEGER NOT NULL,
+        quantity INTEGER NOT NULL,
+        price INTEGER NOT NULL,
+        FOREIGN KEY (orderID) REFERENCES orders(orderID),
+        FOREIGN KEY (pID) REFERENCES products(pID)
+    )
+    """)
+
+    conn.commit()
+    conn.close()
+
+
+# Flask 起動時に DB 初期化
+init_db()
+
+
+# =========================================================
+#  ルーティング
+# =========================================================
+
+# ---------------------------------------------------------
+#  トップページ（おすすめ商品 + 全商品一覧）
+# ---------------------------------------------------------
+@app.route("/")
+def index():
+    conn = get_db()
+    current_month = datetime.datetime.now().strftime("%Y-%m")
+
+    sql_rec = """
+        SELECT products.*
+        FROM recommendations
+        JOIN products ON recommendations.productID = products.pID
+        WHERE recommendations.month = ?
+        ORDER BY recommendations.slot;
+    """
+    recommended = conn.execute(sql_rec, (current_month,)).fetchall()
+    all_products = conn.execute("SELECT * FROM products;").fetchall()
+
+    conn.close()
+
+    return render_template("pages/index.html",
+                           recommended=recommended,
+                           all_products=all_products)
+
+
+# ---------------------------------------------------------
+#  商品ページ
+# ---------------------------------------------------------
+@app.route("/product")
+def product():
+    product_id = request.args.get("id")
+    if not product_id:
+        abort(404)
+
+    conn = get_db()
+    product_row = conn.execute(
+        "SELECT * FROM products WHERE pID=?",
+        (product_id,)
+    ).fetchone()
+    conn.close()
+
+    if not product_row:
+        abort(404)
+
+    return render_template("pages/product.html", product=product_row)
+
+
+# ---------------------------------------------------------
+#  ミニゲーム（ガチャ画面）
+# ---------------------------------------------------------
+@app.route("/gacha")
+def gacha():
+    return render_template("pages/game-gacha.html")
+
+
+# ---------------------------------------------------------
+#  ガチャ抽選API（フロントから fetch で呼ぶ）
+# ---------------------------------------------------------
+@app.route("/draw")
+def draw():
+    rewards = [
+        ("ハズレ", 50),
+        ("5％引き券", 30),
+        ("10％引き券", 20)
+    ]
+
+    reward = random.choices(
+        [r[0] for r in rewards],
+        weights=[r[1] for r in rewards],
+        k=1
+    )[0]
+
+    return jsonify({"reward": reward})
+
+
+# ---------------------------------------------------------
+#  新規登録
+# ---------------------------------------------------------
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        name = request.form.get("name")
+        phone = request.form.get("phone")
+        email = request.form.get("email")
+        password = request.form.get("password")
+
+        if not name or not phone or not email or not password:
+            flash("すべての項目を入力してください。")
+            return redirect(url_for("register"))
+
+        hashed_password = generate_password_hash(password)
+
+        conn = get_db()
+        try:
+            conn.execute("""
+                INSERT INTO users (name, phone, email, password)
+                VALUES (?, ?, ?, ?)
+            """, (name, phone, email, hashed_password))
+            conn.commit()
+        except sqlite3.IntegrityError:
+            flash("このメールアドレスは既に使用されています。")
+            return redirect(url_for("register"))
+        finally:
+            conn.close()
+
+        flash("登録が完了しました。ログインしてください。")
+        return redirect(url_for("login"))
+
+    return render_template("pages/register.html")
+
+
+# ---------------------------------------------------------
+#  ログイン
+# ---------------------------------------------------------
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form["email"]
+        password = request.form["password"]
+
+        conn = get_db()
+        user = conn.execute(
+            "SELECT * FROM users WHERE email=?",
+            (email,)
+        ).fetchone()
+        conn.close()
+
+        if user and check_password_hash(user["password"], password):
+            session["user_id"] = user["userID"]
+            session["user_name"] = user["name"]
+            flash(f"{user['name']}さん、ログインしました。")
+            return redirect(url_for("index"))
+
+        flash("メールアドレスかパスワードが間違っています。")
+        return redirect(url_for("login"))
+
+    return render_template("pages/login.html")
+
+
+# ---------------------------------------------------------
+#  ログアウト
+# ---------------------------------------------------------
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("ログアウトしました。")
+    return redirect(url_for("index"))
+
+
+# ---------------------------------------------------------
+#  カートに追加
+# ---------------------------------------------------------
+@app.route("/cart/add/<int:pID>", methods=["POST"])
+def add_to_cart(pID):
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("ログインが必要です。")
+        return redirect(url_for("login"))
+
+    quantity = int(request.form.get("quantity", 1))
+
+    conn = get_db()
+    existing = conn.execute("""
+        SELECT * FROM carts WHERE userID=? AND pID=?
+    """, (user_id, pID)).fetchone()
+
+    if existing:
+        conn.execute("""
+            UPDATE carts SET quantity = quantity + ?
+            WHERE cartID=?
+        """, (quantity, existing["cartID"]))
+    else:
+        conn.execute("""
+            INSERT INTO carts (userID, pID, quantity)
+            VALUES (?, ?, ?)
+        """, (user_id, pID, quantity))
+
+    conn.commit()
+    conn.close()
+
+    flash("カートに追加しました。")
+    return redirect(url_for("cart"))
+
+
+# ---------------------------------------------------------
+#  カートページ
+# ---------------------------------------------------------
+@app.route("/cart")
+def cart():
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("ログインが必要です。")
+        return redirect(url_for("login"))
+
+    conn = get_db()
+    items = conn.execute("""
+        SELECT c.cartID, c.quantity, p.pName, p.price, p.image
+        FROM carts c
+        JOIN products p ON c.pID = p.pID
+        WHERE c.userID = ?
+    """, (user_id,)).fetchall()
+    conn.close()
+
+    total = sum(item["price"] * item["quantity"] for item in items)
+
+    return render_template("pages/cart.html",
+                           items=items,
+                           total=total)
+
+
+# ---------------------------------------------------------
+#  カート削除
+# ---------------------------------------------------------
+@app.route("/cart/delete/<int:cartID>", methods=["POST"])
+def delete_cart_item(cartID):
+    conn = get_db()
+    conn.execute("DELETE FROM carts WHERE cartID=?", (cartID,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for("cart"))
+
+
+# ---------------------------------------------------------
+#  数量変更
+# ---------------------------------------------------------
+@app.route("/cart/update/<int:cartID>", methods=["POST"])
+def update_cart_item(cartID):
+    quantity = int(request.form.get("quantity", 1))
+    conn = get_db()
+
+    if quantity <= 0:
+        conn.execute("DELETE FROM carts WHERE cartID=?", (cartID,))
+    else:
+        conn.execute("UPDATE carts SET quantity=? WHERE cartID=?",
+                     (quantity, cartID))
+
+    conn.commit()
+    conn.close()
+    return redirect(url_for("cart"))
+
+
+# ---------------------------------------------------------
+#  購入確認ページ
+# ---------------------------------------------------------
+@app.route("/checkout")
+def checkout():
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("ログインしてください。")
+        return redirect(url_for("login"))
+
+    conn = get_db()
+    items = conn.execute("""
+        SELECT c.pID, c.quantity, p.pName, p.price
+        FROM carts c
+        JOIN products p ON c.pID = p.pID
+        WHERE c.userID = ?
+    """, (user_id,)).fetchall()
+    conn.close()
+
+    total = sum(item["quantity"] * item["price"] for item in items)
+
+    return render_template("pages/checkout.html",
+                           items=items,
+                           total=total)
+
+
+# ---------------------------------------------------------
+#  配送について / 返金について / お問い合わせ
+#  ※URLが /templates/pages/... になっていたので、普通のルートに修正
+# ---------------------------------------------------------
+@app.route("/about_delivery")
+def about_delivery():
+    return render_template("pages/about_delivery.html")
+
+@app.route("/refund")
+def refund():
+    return render_template("pages/refund.html")
+
+@app.route("/info")
+def info():
+    return render_template("pages/info.html")
+
+
+# ---------------------------------------------------------
+#  購入確定（注文登録＋メール送信）
+# ---------------------------------------------------------
+@app.route("/checkout/confirm", methods=["POST"])
+def checkout_confirm():
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("ログインしてください。")
+        return redirect(url_for("login"))
+
+    conn = get_db()
+    cart_items = conn.execute("""
+        SELECT c.pID, c.quantity, p.price, p.pName
+        FROM carts c
+        JOIN products p ON c.pID = p.pID
+        WHERE c.userID = ?
+    """, (user_id,)).fetchall()
+
+    if not cart_items:
+        flash("カートに商品が入っていません。")
+        conn.close()
+        return redirect(url_for("cart"))
+
+    total = sum(item["quantity"] * item["price"] for item in cart_items)
+
+    cursor = conn.execute("""
+        INSERT INTO orders (userID, total)
+        VALUES (?, ?)
+    """, (user_id, total))
+    order_id = cursor.lastrowid
+
+    for item in cart_items:
+        conn.execute("""
+            INSERT INTO order_items (orderID, pID, quantity, price)
+            VALUES (?, ?, ?, ?)
+        """, (order_id, item["pID"], item["quantity"], item["price"]))
+
+    conn.execute("DELETE FROM carts WHERE userID=?", (user_id,))
+    conn.commit()
+
+    user_email_row = conn.execute("""
+        SELECT email FROM users WHERE userID=?
+    """, (user_id,)).fetchone()
+
+    conn.close()
+
+    # メール送信先が取れない場合（保険）
+    if not user_email_row:
+        flash("購入は完了しましたが、メールアドレスの取得に失敗しました。")
+        return redirect(url_for("order_complete", order_id=order_id, total=total))
+
+    user_email = user_email_row["email"]
+
+    rows = ""
+    for item in cart_items:
+        rows += f"""
+        <tr>
+            <td>{item['pName']}</td>
+            <td style='text-align:center'>{item['quantity']}</td>
+            <td style='text-align:right'>¥{item['price'] * item['quantity']}</td>
+        </tr>
+        """
+
+    html_body = f"""
+    <h2>ご注文ありがとうございます</h2>
+    <p>注文ID: {order_id}</p>
+    <table border="1" cellpadding="5" style="border-collapse: collapse;">
+        <tr><th>商品名</th><th>数量</th><th>価格</th></tr>
+        {rows}
+    </table>
+    <p>合計: <strong>¥{total}</strong></p>
+    """
+
+    msg = Message(
+        subject="ご注文ありがとうございます",
+        recipients=[user_email],
+        html=html_body
+    )
+    mail.send(msg)
+
+    return redirect(url_for("order_complete", order_id=order_id, total=total))
+
+
+# ---------------------------------------------------------
+#  注文完了ページ
+# ---------------------------------------------------------
+@app.route("/order/complete/<int:order_id>")
+def order_complete(order_id):
+    total = request.args.get("total")
+    return render_template("pages/order_complete.html",
+                           order_id=order_id,
+                           total=total)
+
+
+# ---------------------------------------------------------
+#  管理：商品一覧
+# ---------------------------------------------------------
+@app.route("/products")
+def product_list():
+    conn = get_db()
+    products = conn.execute("SELECT * FROM products").fetchall()
+    conn.close()
+    return render_template("pages/products.html", products=products)
+
+
+# ---------------------------------------------------------
+#  管理：商品追加
+# ---------------------------------------------------------
+def allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+@app.route("/products/add", methods=["GET", "POST"])
+def add_product():
+    conn = get_db()
+    if request.method == "POST":
+        tagID = request.form["tagID"]
+        pName = request.form["pName"]
+        price = request.form["price"]
+        pDescription = request.form["pDescription"]
+        country = request.form["country"]
+
+        image_file = request.files.get("image")
+        if image_file and allowed_file(image_file.filename):
+            filename = secure_filename(image_file.filename)
+            save_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+            image_file.save(save_path)
+        else:
+            filename = None
+
+        conn.execute("""
+            INSERT INTO products (tagID, pName, price, pDescription, country, image)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (tagID, pName, price, pDescription, country, filename))
+
+        conn.commit()
+        conn.close()
+        return redirect(url_for("product_list"))
+
+    tags = conn.execute("SELECT * FROM tags").fetchall()
+    conn.close()
+
+    return render_template("pages/add_product.html", tags=tags)
+
+
+# ---------------------------------------------------------
+#  管理：商品編集
+# ---------------------------------------------------------
+@app.route("/products/edit/<int:pID>", methods=["GET", "POST"])
+def edit_product(pID):
+    conn = get_db()
+    product_row = conn.execute(
+        "SELECT * FROM products WHERE pID=?",
+        (pID,)
+    ).fetchone()
+
+    if request.method == "POST":
+        tagID = request.form["tagID"]
+        pName = request.form["pName"]
+        price = request.form["price"]
+        pDescription = request.form["pDescription"]
+        country = request.form["country"]
+        image = request.form["image"]
+
+        conn.execute("""
+            UPDATE products
+            SET tagID=?, pName=?, price=?, pDescription=?, country=?, image=?
+            WHERE pID=?
+        """, (tagID, pName, price, pDescription, country, image, pID))
+
+        conn.commit()
+        conn.close()
+        return redirect(url_for("product_list"))
+
+    tags = conn.execute("SELECT * FROM tags").fetchall()
+    conn.close()
+
+    return render_template("pages/edit_product.html",
+                           product=product_row,
+                           tags=tags)
+
+
+# ---------------------------------------------------------
+#  管理：商品削除
+# ---------------------------------------------------------
+@app.route("/products/delete/<int:pID>", methods=["POST"])
+def delete_product(pID):
+    conn = get_db()
+    conn.execute("DELETE FROM products WHERE pID=?", (pID,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for("product_list"))
+
+
+
+# ミニゲーム入口
+@app.route("/game")
+def game():
+    return render_template("pages/game.html")
+
+# じゃんけん（とりあえずページだけ。後で実装）
+@app.route("/janken")
+def janken():
+    return render_template("pages/game-janken.html")
+
+
+
+
+# =========================================================
+#  アプリ起動
+# =========================================================
+if __name__ == "__main__":
+    app.run(debug=True)

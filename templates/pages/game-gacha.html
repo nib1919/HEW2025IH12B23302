@@ -1,0 +1,24 @@
+{% extends "layout/base.html" %}
+
+{% block title %}ガチャ | デジタル昭和横丁{% endblock %}
+
+{% block content %}
+
+<button id="gachaBtn" type="button" data-draw-url="{{ url_for('draw') }}">
+  ガチャを回す
+</button>
+
+<br><br>
+
+<video id="gachaVideo" width="400" style="display:none">
+  <source src="{{ url_for('static', filename='/mp4/gacha.mp4') }}" type="video/mp4">
+</video>
+
+<h2 id="result"></h2>
+
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ url_for('static', filename='js/game/gacha.js') }}"></script>
+{% endblock %}
