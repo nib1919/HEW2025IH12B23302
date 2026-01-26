@@ -434,9 +434,11 @@ def checkout():
 def about_delivery():
     return render_template("pages/about_delivery.html")
 
+
 @app.route("/refund")
 def refund():
     return render_template("pages/refund.html")
+
 
 @app.route("/info")
 def info():
@@ -636,6 +638,33 @@ def delete_product(pID):
     conn.close()
     return redirect(url_for("product_list"))
 
+# ---------------------------------------------------------
+#  検索API
+# ---------------------------------------------------------
+
+
+@app.route("/api/search")
+def search():
+    keyword = request.args.get("keyword", "")
+
+    conn = sqlite3.connect("ec.db")
+    cur = conn.cursor()
+
+    cur.execute("""
+        SELECT name, price, image
+        FROM products
+        WHERE name LIKE ?
+    """, (f"%{keyword}%",))
+
+    rows = cur.fetchall()
+    conn.close()
+
+    products = [
+        {"name": r[0], "price": r[1], "image": r[2]}
+        for r in rows
+    ]
+
+    return jsonify(products)
 
 
 # ミニゲーム入口
@@ -644,11 +673,18 @@ def game():
     return render_template("pages/game.html")
 
 # じゃんけん（とりあえずページだけ。後で実装）
+
+
 @app.route("/janken")
 def janken():
     return render_template("pages/game-janken.html")
 
+# サイト概要
 
+
+@app.route("/site_overview")
+def site_overview():
+    return render_template("pages/site_overview.html")
 
 
 # =========================================================

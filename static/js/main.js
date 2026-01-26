@@ -52,3 +52,41 @@ carousel.addEventListener("mouseleave", () => {
 
    の "20s" を変更すること。
 ========================================================== */
+
+/* ==========================================================
+   3. 検索候補の自動表示
+   ----------------------------------------------------------
+   検索ボックスに入力した文字列に応じて
+   検索候補を自動表示する。
+========================================================== */
+keywordInput.addEventListener("input", search);
+
+
+document.getElementById("searchBtn").addEventListener("click",search);
+
+function search(){
+  const keyword = document.getElementById("keyword").value;
+
+  fetch('/api/search?keyword=${encodeURIComponent(keyword)}')
+    .then(res=>res.json())
+    .then(products=>{
+      const list = document.getElementById("productList");
+      list.innerHTML = "";
+
+      if (products.length === 0) {
+        list.innerHTML = "<p>商品が見つかりません</p>";
+        return;
+      }
+
+      products.forEach(product=>{
+        list.innerHTML +=`
+          <div class="product"
+            <h3>${product.name}</h3>
+            <p>価格: ${product.price}円</p>
+            <img src="${product.image}"
+              width="150">
+          </div>
+        `;
+      });
+    });
+}
