@@ -1,0 +1,41 @@
+{% extends "layout/base.html" %}
+
+{% block title %}購入確認 | デジタル昭和横丁{% endblock %}
+
+{% block content %}
+
+<div class="checkout-container">
+
+    <h1 class="page-title">購入確認</h1>
+
+    <div class="checkout-items">
+
+        <table class="checkout-table">
+            <tr>
+                <th>商品名</th>
+                <th>数量</th>
+                <th>小計</th>
+            </tr>
+
+            {% for item in items %}
+            <tr>
+                <td>{{ item['pName'] }}</td>
+                <td>{{ item['quantity'] }}</td>
+                <td>¥{{ item['price'] * item['quantity'] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+    <div class="checkout-total">
+        <p>合計金額: <strong>¥{{ total }}</strong></p>
+    </div>
+
+    <form action="{{ url_for('checkout_confirm') }}" method="post" class="checkout-form">
+        <button type="submit" class="checkout-btn">購入を確定する</button>
+    </form>
+
+</div>
+
+{% endblock %}
