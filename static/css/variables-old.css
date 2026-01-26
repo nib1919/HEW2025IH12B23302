@@ -1,0 +1,76 @@
+:root {
+  /* ===== Layout ===== */
+  --container-max: 1200px;
+  --container-max-narrow: 900px;
+  --container-max-narrower: 600px;
+
+  /* ===== Typography ===== */
+  --font-family: "Zen Maru Gothic", sans-serif;
+  --font-weight: 500;
+
+  --fs-sm: 0.9rem;
+  --fs-base: 1rem;
+  --fs-md: 1.1rem;
+  --fs-lg: 1.3rem;
+  --fs-xl: 1.8rem;
+  --fs-2xl: 2rem;
+
+  --lh-base: 1.6;
+
+  /* ===== Spacing (your site uses rem a lot) ===== */
+  --space-0: 0;
+  --space-1: 0.4rem;
+  --space-2: 0.5rem;
+  --space-3: 0.6rem;
+  --space-4: 0.8rem;
+  --space-5: 1rem;
+  --space-6: 1.2rem;
+  --space-7: 1.5rem;
+  --space-8: 2rem;
+  --space-9: 2.5rem;
+  --space-10: 3rem;
+  --space-11: 4rem;
+
+  /* ===== Radius ===== */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-pill: 9999px;
+
+  /* ===== Colors (mapped from your code) ===== */
+  --color-text: #ffffff;
+  --color-text-on-light: #333333;
+  --color-muted: #dddddd;
+  --color-wip: #999999;
+
+  --color-body-bg: #b57c57;
+  --color-header-bg: #ad6e45;
+  --color-footer-bg: #213e66;
+
+  --color-primary: #ffd83a;  /* 你的黄色（按钮、价格、hover） */
+  --color-selection: #990e0e;
+
+  --color-danger: #d9534f;
+
+  /* Surfaces / overlays */
+  --surface-glass-10: rgba(255, 255, 255, 0.10);
+  --surface-glass-12: rgba(255, 255, 255, 0.12);
+  --surface-glass-15: rgba(255, 255, 255, 0.15);
+  --surface-glass-20: rgba(255, 255, 255, 0.20);
+  --surface-glass-25: rgba(255, 255, 255, 0.25);
+
+  --overlay-menu: rgba(33, 62, 102, 0.9);
+  --overlay-hover: rgba(255, 255, 255, 0.15);
+
+  /* ===== Images / Borders ===== */
+  --item-border: #bb1616;
+  --item-outline: #ffd83a;
+
+  /* ===== Motion ===== */
+  --transition-fast: 0.2s;
+  --transition-base: 0.3s;
+
+  /* ===== Misc ===== */
+  --min-page-width: 320px;
+}
