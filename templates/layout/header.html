@@ -21,17 +21,22 @@
             </a>
           </li>
 
+          <li class="wip">
+            <img src="{{ url_for('static', filename='img/icons-history.png') }}">
+            購入履歴
+          </li>
+
           <li>
-            <a href="{{ url_for('cart') }}">
-              <img src="{{ url_for('static', filename='img/icons-history.png') }}">
-              購入履歴
+            <a href="{{ url_for('janken') }}">
+              <img src="{{ url_for('static', filename='img/icons-game.png') }}">
+              じゃんけん
             </a>
           </li>
 
           <li>
-            <a href="{{ url_for('game') }}">
+            <a href="{{ url_for('gacha') }}">
               <img src="{{ url_for('static', filename='img/icons-game.png') }}">
-              ミニゲーム
+              ガチャ
             </a>
           </li>
 
