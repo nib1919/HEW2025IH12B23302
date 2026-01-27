@@ -182,7 +182,7 @@ def index():
     return render_template("pages/index.html",
                            recommended=recommended,
                            all_products=all_products)
-
+    
 
 # ---------------------------------------------------------
 #  商品ページ
@@ -443,6 +443,15 @@ def refund():
 @app.route("/info")
 def info():
     return render_template("pages/info.html")
+
+@app.route("/privacy_policy")
+def privacy_policy():
+    return render_template("pages/privacy_policy.html")
+
+@app.route("/terms_of_service")
+def terms_of_service():
+    return render_template("pages/terms_of_service.html")
+
 
 
 # ---------------------------------------------------------
