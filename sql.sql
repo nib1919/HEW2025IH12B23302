@@ -44,6 +44,14 @@ CREATE TABLE IF NOT EXISTS carts (
     FOREIGN KEY (pID) REFERENCES products(pID)
 );
 
+-- 検索機能 --
+WHERE name LIKE '%検索ワード%'
+WHERE category = ? AND name LIKE ?
+ORDER BY price ASC
+WHERE name LIKE ? OR description LIKE ?
+
+
+
 -- サンプルレコード
 INSERT INTO products (tagID, pName, price, pDescription, country, image)
 VALUES

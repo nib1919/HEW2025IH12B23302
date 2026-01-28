@@ -27,8 +27,13 @@
     <div class="footer-col">
         <h4>その他</h4>
         <ul>
-            <li><a href="#">プライバシーポリシー</a></li>
-            <li><a href="#">利用規約</a></li>
+            <li><a href="{{ url_for('site_overview') }}">サイト概要</a></li>
+            <li>
+                <a href="{{ url_for('privacy_policy') }}"
+                    >プライバシーポリシー</a
+                >
+            </li>
+            <li><a href="{{ url_for('terms_of_service') }}">利用規約</a></li>
         </ul>
     </div>
 </footer>

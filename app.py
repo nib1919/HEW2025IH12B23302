@@ -1,7 +1,12 @@
-from flask import Flask, render_template, request, abort, redirect, url_for, flash, session
+from flask import (
+    Flask, render_template, request, abort, redirect,
+    url_for, flash, session, jsonify
+)
 import sqlite3
 import datetime
 import os
+import random
+
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_mail import Mail, Message
@@ -16,13 +21,14 @@ app.secret_key = "secret-key"  # セッション用キー（本番では環境�
 
 # =========================================================
 #  Flask-Mail 設定（注文確認メール送信用）
+#  ※本番運用ではパスワード等は.env/環境変数で管理推奨
 # =========================================================
-app.config['MAIL_SERVER'] = 'smtp.gmail.com'
-app.config['MAIL_PORT'] = 587
-app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USERNAME'] = 'noywwsabu@gmail.com'
-app.config['MAIL_PASSWORD'] = 'dhiozismlhyrdvvp'
-app.config['MAIL_DEFAULT_SENDER'] = 'noywwsabu@gmail.com'
+app.config["MAIL_SERVER"] = "smtp.gmail.com"
+app.config["MAIL_PORT"] = 587
+app.config["MAIL_USE_TLS"] = True
+app.config["MAIL_USERNAME"] = "noywwsabu@gmail.com"
+app.config["MAIL_PASSWORD"] = "dhiozismlhyrdvvp"
+app.config["MAIL_DEFAULT_SENDER"] = "noywwsabu@gmail.com"
 
 mail = Mail(app)
 
@@ -153,7 +159,6 @@ init_db()
 #  ルーティング
 # =========================================================
 
-
 # ---------------------------------------------------------
 #  トップページ（おすすめ商品 + 全商品一覧）
 # ---------------------------------------------------------
@@ -162,7 +167,6 @@ def index():
     conn = get_db()
     current_month = datetime.datetime.now().strftime("%Y-%m")
 
-    # 今月のおすすめ
     sql_rec = """
         SELECT products.*
         FROM recommendations
@@ -171,8 +175,6 @@ def index():
         ORDER BY recommendations.slot;
     """
     recommended = conn.execute(sql_rec, (current_month,)).fetchall()
-
-    # 全商品
     all_products = conn.execute("SELECT * FROM products;").fetchall()
 
     conn.close()
@@ -180,7 +182,7 @@ def index():
     return render_template("pages/index.html",
                            recommended=recommended,
                            all_products=all_products)
-
+    
 
 # ---------------------------------------------------------
 #  商品ページ
@@ -192,22 +194,44 @@ def product():
         abort(404)
 
     conn = get_db()
-    product = conn.execute("SELECT * FROM products WHERE pID=?",
-                           (product_id,)).fetchone()
+    product_row = conn.execute(
+        "SELECT * FROM products WHERE pID=?",
+        (product_id,)
+    ).fetchone()
     conn.close()
 
-    if not product:
+    if not product_row:
         abort(404)
 
-    return render_template("pages/product.html", product=product)
+    return render_template("pages/product.html", product=product_row)
 
 
 # ---------------------------------------------------------
-#  ミニゲーム（0.5版では非公開）
+#  ミニゲーム（ガチャ画面）
 # ---------------------------------------------------------
 @app.route("/gacha")
 def gacha():
     return render_template("pages/game-gacha.html")
+
+
+# ---------------------------------------------------------
+#  ガチャ抽選API（フロントから fetch で呼ぶ）
+# ---------------------------------------------------------
+@app.route("/draw")
+def draw():
+    rewards = [
+        ("ハズレ", 50),
+        ("5％引き券", 30),
+        ("10％引き券", 20)
+    ]
+
+    reward = random.choices(
+        [r[0] for r in rewards],
+        weights=[r[1] for r in rewards],
+        k=1
+    )[0]
+
+    return jsonify({"reward": reward})
 
 
 # ---------------------------------------------------------
@@ -221,7 +245,6 @@ def register():
         email = request.form.get("email")
         password = request.form.get("password")
 
-        # 必須チェック
         if not name or not phone or not email or not password:
             flash("すべての項目を入力してください。")
             return redirect(url_for("register"))
@@ -257,8 +280,10 @@ def login():
         password = request.form["password"]
 
         conn = get_db()
-        user = conn.execute("SELECT * FROM users WHERE email=?",
-                            (email,)).fetchone()
+        user = conn.execute(
+            "SELECT * FROM users WHERE email=?",
+            (email,)
+        ).fetchone()
         conn.close()
 
         if user and check_password_hash(user["password"], password):
@@ -266,9 +291,9 @@ def login():
             session["user_name"] = user["name"]
             flash(f"{user['name']}さん、ログインしました。")
             return redirect(url_for("index"))
-        else:
-            flash("メールアドレスかパスワードが間違っています。")
-            return redirect(url_for("login"))
+
+        flash("メールアドレスかパスワードが間違っています。")
+        return redirect(url_for("login"))
 
     return render_template("pages/login.html")
 
@@ -296,8 +321,6 @@ def add_to_cart(pID):
     quantity = int(request.form.get("quantity", 1))
 
     conn = get_db()
-
-    # 既にカートにあるか確認
     existing = conn.execute("""
         SELECT * FROM carts WHERE userID=? AND pID=?
     """, (user_id, pID)).fetchone()
@@ -383,7 +406,6 @@ def update_cart_item(cartID):
 @app.route("/checkout")
 def checkout():
     user_id = session.get("user_id")
-
     if not user_id:
         flash("ログインしてください。")
         return redirect(url_for("login"))
@@ -403,38 +425,38 @@ def checkout():
                            items=items,
                            total=total)
 
-# ---------------------------------------------------------
-#  配送について
-# ---------------------------------------------------------
 
-
-@app.route("/templates/pages/about_delivery.html")
+# ---------------------------------------------------------
+#  配送について / 返金について / お問い合わせ
+#  ※URLが /templates/pages/... になっていたので、普通のルートに修正
+# ---------------------------------------------------------
+@app.route("/about_delivery")
 def about_delivery():
     return render_template("pages/about_delivery.html")
 
-# ---------------------------------------------------------
-#  返金について
-# ---------------------------------------------------------
 
-
-@app.route("/templates/pages/refund.html")
+@app.route("/refund")
 def refund():
     return render_template("pages/refund.html")
 
-# ---------------------------------------------------------
-#  お問い合わせ
-# ---------------------------------------------------------
 
-
-@app.route("/templates/pages/info.html")
+@app.route("/info")
 def info():
     return render_template("pages/info.html")
 
-# ---------------------------------------------------------
-#  購入確定
-# ---------------------------------------------------------
+@app.route("/privacy_policy")
+def privacy_policy():
+    return render_template("pages/privacy_policy.html")
+
+@app.route("/terms_of_service")
+def terms_of_service():
+    return render_template("pages/terms_of_service.html")
 
 
+
+# ---------------------------------------------------------
+#  購入確定（注文登録＋メール送信）
+# ---------------------------------------------------------
 @app.route("/checkout/confirm", methods=["POST"])
 def checkout_confirm():
     user_id = session.get("user_id")
@@ -443,8 +465,6 @@ def checkout_confirm():
         return redirect(url_for("login"))
 
     conn = get_db()
-
-    # カート内容取得
     cart_items = conn.execute("""
         SELECT c.pID, c.quantity, p.price, p.pName
         FROM carts c
@@ -459,32 +479,34 @@ def checkout_confirm():
 
     total = sum(item["quantity"] * item["price"] for item in cart_items)
 
-    # 注文テーブルに登録
     cursor = conn.execute("""
         INSERT INTO orders (userID, total)
         VALUES (?, ?)
     """, (user_id, total))
     order_id = cursor.lastrowid
 
-    # 注文明細
     for item in cart_items:
         conn.execute("""
             INSERT INTO order_items (orderID, pID, quantity, price)
             VALUES (?, ?, ?, ?)
         """, (order_id, item["pID"], item["quantity"], item["price"]))
 
-    # カートを空にする
     conn.execute("DELETE FROM carts WHERE userID=?", (user_id,))
     conn.commit()
 
-    # メール送信先
-    user_email = conn.execute("""
+    user_email_row = conn.execute("""
         SELECT email FROM users WHERE userID=?
-    """, (user_id,)).fetchone()["email"]
+    """, (user_id,)).fetchone()
 
     conn.close()
 
-    # ---- 注文メール内容の作成 ----
+    # メール送信先が取れない場合（保険）
+    if not user_email_row:
+        flash("購入は完了しましたが、メールアドレスの取得に失敗しました。")
+        return redirect(url_for("order_complete", order_id=order_id, total=total))
+
+    user_email = user_email_row["email"]
+
     rows = ""
     for item in cart_items:
         rows += f"""
@@ -512,10 +534,7 @@ def checkout_confirm():
     )
     mail.send(msg)
 
-    # ---- 注文完了ページへ遷移 ----
-    return redirect(url_for("order_complete",
-                            order_id=order_id,
-                            total=total))
+    return redirect(url_for("order_complete", order_id=order_id, total=total))
 
 
 # ---------------------------------------------------------
@@ -572,7 +591,7 @@ def add_product():
 
         conn.commit()
         conn.close()
-        return redirect("/products")
+        return redirect(url_for("product_list"))
 
     tags = conn.execute("SELECT * FROM tags").fetchall()
     conn.close()
@@ -586,7 +605,10 @@ def add_product():
 @app.route("/products/edit/<int:pID>", methods=["GET", "POST"])
 def edit_product(pID):
     conn = get_db()
-    product = conn.execute("SELECT * FROM products WHERE pID=?", (pID,)).fetchone()
+    product_row = conn.execute(
+        "SELECT * FROM products WHERE pID=?",
+        (pID,)
+    ).fetchone()
 
     if request.method == "POST":
         tagID = request.form["tagID"]
@@ -604,12 +626,13 @@ def edit_product(pID):
 
         conn.commit()
         conn.close()
-        return redirect("/products")
+        return redirect(url_for("product_list"))
 
     tags = conn.execute("SELECT * FROM tags").fetchall()
     conn.close()
+
     return render_template("pages/edit_product.html",
-                           product=product,
+                           product=product_row,
                            tags=tags)
 
 
@@ -622,7 +645,55 @@ def delete_product(pID):
     conn.execute("DELETE FROM products WHERE pID=?", (pID,))
     conn.commit()
     conn.close()
-    return redirect("/products")
+    return redirect(url_for("product_list"))
+
+# ---------------------------------------------------------
+#  検索API
+# ---------------------------------------------------------
+
+
+@app.route("/api/search")
+def search():
+    keyword = request.args.get("keyword", "")
+
+    conn = sqlite3.connect("ec.db")
+    cur = conn.cursor()
+
+    cur.execute("""
+        SELECT name, price, image
+        FROM products
+        WHERE name LIKE ?
+    """, (f"%{keyword}%",))
+
+    rows = cur.fetchall()
+    conn.close()
+
+    products = [
+        {"name": r[0], "price": r[1], "image": r[2]}
+        for r in rows
+    ]
+
+    return jsonify(products)
+
+
+# ミニゲーム入口
+@app.route("/game")
+def game():
+    return render_template("pages/game.html")
+
+# じゃんけん（とりあえずページだけ。後で実装）
+
+
+@app.route("/janken")
+def janken():
+    return render_template("pages/game-janken.html")
+
+# サイト概要
+
+
+@app.route("/site_overview")
+def site_overview():
+    return render_template("pages/site_overview.html")
 
 
 # =========================================================
