@@ -549,6 +549,18 @@ def order_complete(order_id):
 
 
 # ---------------------------------------------------------
+#  商品一覧ページ
+# ---------------------------------------------------------
+
+@app.route("/products")
+def product_list_page():
+    conn = get_db()
+    products = conn.execute("SELECT * FROM products").fetchall()
+    conn.close()
+    return render_template("product_list.html", products=products)
+
+
+# ---------------------------------------------------------
 #  管理：商品一覧
 # ---------------------------------------------------------
 @app.route("/products")
@@ -650,30 +662,36 @@ def delete_product(pID):
 # ---------------------------------------------------------
 #  検索API
 # ---------------------------------------------------------
+@app.route("/search")
+def search_page():
+    return render_template("search.html")
 
 
 @app.route("/api/search")
 def search():
     keyword = request.args.get("keyword", "")
+    print("keyword:", keyword)
 
-    conn = sqlite3.connect("ec.db")
-    cur = conn.cursor()
-
-    cur.execute("""
-        SELECT name, price, image
+    conn = get_db()
+    rows = conn.execute("""
+        SELECT pName, price
         FROM products
-        WHERE name LIKE ?
-    """, (f"%{keyword}%",))
-
-    rows = cur.fetchall()
+        WHERE pName LIKE ?
+    """, (f"%{keyword}%",)).fetchall()
     conn.close()
 
-    products = [
-        {"name": r[0], "price": r[1], "image": r[2]}
-        for r in rows
-    ]
+    print("rows:", rows)
+
+    products = []
+    for row in rows:
+        print("row:", row)
+        products.append({
+            "name": row["pName"],
+            "price": row["price"]
+        })
 
     return jsonify(products)
+
 
 
 # ミニゲーム入口

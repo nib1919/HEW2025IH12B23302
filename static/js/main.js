@@ -5,18 +5,24 @@
    画面のどこかをクリックすると閉じる。
 ========================================================== */
 
-const menuBtn = document.getElementById("menuBtn");
-const dropdown = document.getElementById("dropdownMenu");
+document.addEventListener("DOMContentLoaded", () => {
 
-menuBtn.addEventListener("click", () => {
-  dropdown.style.display =
-    dropdown.style.display === "flex" ? "none" : "flex";
-});
+  const menuBtn = document.getElementById("menuBtn");
+  const dropdown = document.getElementById("dropdownMenu");
 
-document.addEventListener("click", (e) => {
-  if (!menuBtn.contains(e.target) && !dropdown.contains(e.target)) {
-    dropdown.style.display = "none";
+  if (menuBtn && dropdown) {
+    menuBtn.addEventListener("click", () => {
+      dropdown.style.display =
+        dropdown.style.display === "flex" ? "none" : "flex";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!menuBtn.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.style.display = "none";
+      }
+    });
   }
+
 });
 
 
@@ -29,15 +35,15 @@ document.addEventListener("click", (e) => {
 
 const carousel = document.getElementById("carousel");
 
-/* --- ホバーでスライド停止 --- */
-carousel.addEventListener("mouseenter", () => {
-  carousel.style.animationPlayState = "paused";
-});
+if (carousel) {
+  carousel.addEventListener("mouseenter", () => {
+    carousel.style.animationPlayState = "paused";
+  });
 
-/* --- ホバー解除で再開 --- */
-carousel.addEventListener("mouseleave", () => {
-  carousel.style.animationPlayState = "running";
-});
+  carousel.addEventListener("mouseleave", () => {
+    carousel.style.animationPlayState = "running";
+  });
+}
 
 
 /* ==========================================================
@@ -63,6 +69,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const keywordInput = document.getElementById("keyword");
   const searchBtn = document.getElementById("searchBtn");
+
+  const list = document.getElementById("productList");
+  
+  if (!list) return;
 
   if (keywordInput) {
     keywordInput.addEventListener("input", search);
@@ -91,10 +101,10 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="product">
               <h3>${product.name}</h3>
               <p>価格: ${product.price}円</p>
-              <img src="${product.image}" width="150">
             </div>
           `;
         });
       });
   }
 });
+

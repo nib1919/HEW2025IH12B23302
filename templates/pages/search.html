@@ -1,0 +1,20 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+<h2>商品検索</h2>
+
+<div class="search-box">
+  <input
+    type="text"
+    id="keyword"
+    placeholder="商品名を入力してください"
+  >
+  <button id="searchBtn">検索</button>
+</div>
+
+<hr>
+
+<div id="productList">
+  <!-- 検索結果がここに表示される -->
+</div>
+{% endblock %}
