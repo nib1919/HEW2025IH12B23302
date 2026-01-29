@@ -33,15 +33,15 @@ document.addEventListener("DOMContentLoaded", () => {
    ・バナー上にマウスを乗せるとスライドが一時停止
 ========================================================== */
 
-const carousel = document.getElementById("carousel");
+const track = document.querySelector(".banner-track");
+const area = document.querySelector(".banner-area");
 
-if (carousel) {
-  carousel.addEventListener("mouseenter", () => {
-    carousel.style.animationPlayState = "paused";
+if (track && area) {
+  area.addEventListener("mouseenter", () => {
+    track.style.animationPlayState = "paused";
   });
-
-  carousel.addEventListener("mouseleave", () => {
-    carousel.style.animationPlayState = "running";
+  area.addEventListener("mouseleave", () => {
+    track.style.animationPlayState = "running";
   });
 }
 
