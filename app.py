@@ -10,6 +10,7 @@ import random
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_mail import Mail, Message
+from flask import request
 
 
 # =========================================================
@@ -167,6 +168,18 @@ def index():
     conn = get_db()
     current_month = datetime.datetime.now().strftime("%Y-%m")
 
+    q = request.args.get("q")
+
+    if q:
+        all_products = conn.execute(
+            "SELECT * FROM products WHERE pName LIKE ?;",
+            (f"%{q}%",)
+        ).fetchall()
+    else:
+        all_products = conn.execute(
+            "SELECT * FROM products;"
+        ).fetchall()
+
     sql_rec = """
         SELECT products.*
         FROM recommendations
@@ -175,14 +188,17 @@ def index():
         ORDER BY recommendations.slot;
     """
     recommended = conn.execute(sql_rec, (current_month,)).fetchall()
-    all_products = conn.execute("SELECT * FROM products;").fetchall()
 
     conn.close()
 
-    return render_template("pages/index.html",
-                           recommended=recommended,
-                           all_products=all_products)
-    
+    return render_template(
+        "pages/index.html",
+        recommended=recommended,
+        all_products=all_products,
+        q=q
+    )
+
+
 
 # ---------------------------------------------------------
 #  商品ページ
@@ -552,7 +568,7 @@ def order_complete(order_id):
 #  商品一覧ページ
 # ---------------------------------------------------------
 
-@app.route("/products")
+@app.route("/products_list")
 def product_list_page():
     conn = get_db()
     products = conn.execute("SELECT * FROM products").fetchall()
@@ -664,33 +680,30 @@ def delete_product(pID):
 # ---------------------------------------------------------
 @app.route("/search")
 def search_page():
-    return render_template("search.html")
+    return render_template("pages/search.html")
 
 
 @app.route("/api/search")
 def search():
-    keyword = request.args.get("keyword", "")
+    keyword = request.args.get("keyword", "").strip()
     print("keyword:", keyword)
 
     conn = get_db()
-    rows = conn.execute("""
-        SELECT pName, price
-        FROM products
-        WHERE pName LIKE ?
-    """, (f"%{keyword}%",)).fetchall()
-    conn.close()
+    conn.row_factory = sqlite3.Row
 
+    rows = conn.execute(
+        "SELECT pName, price FROM products WHERE pName LIKE ?",
+        (f"%{keyword}%",)
+    ).fetchall()
+
+    conn.close()
     print("rows:", rows)
 
-    products = []
-    for row in rows:
-        print("row:", row)
-        products.append({
-            "name": row["pName"],
-            "price": row["price"]
-        })
+    return jsonify([
+        {"name": row["pName"], "price": row["price"]}
+        for row in rows
+    ])
 
-    return jsonify(products)
 
 
 
@@ -700,8 +713,6 @@ def game():
     return render_template("pages/game.html")
 
 # じゃんけん（とりあえずページだけ。後で実装）
-
-
 @app.route("/janken")
 def janken():
     return render_template("pages/game-janken.html")

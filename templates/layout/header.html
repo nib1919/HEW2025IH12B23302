@@ -57,13 +57,17 @@
 
     <!-- Search Bar -->
     <form class="search-bar" action="{{ url_for('index') }}" method="get">
-      <input type="text" name="q" placeholder="商品を検索">
-      <button class="search-btn">
-        <img src="{{ url_for('static', filename='img/icons-search.png') }}" alt="">
+      <input
+        type="text"
+        name="q"
+        placeholder="商品を検索"
+        value="{{ q or '' }}"
+      >
+      <button class="search-btn" type="submit">
+        <img src="{{ url_for('static', filename='img/icons-search.png') }}" alt="検索">
       </button>
-      <div id="productList"></div>
-
     </form>
+
 
     <!-- Right-side nav links -->
     <ul class="nav-links">
