@@ -54,6 +54,7 @@ body {
   min-width: 320px;
 }
 
+
 /* =========================================================
    H1 見出し背景（画像を完整表示＆中央揃え）
 ========================================================= */
@@ -936,5 +937,133 @@ main h1 {
   .footer-inner {
     flex-direction: column;
     text-align: center;
+  }
+}
+
+
+/* =========================
+   Footer link pages (info/refund/about/etc)
+========================= */
+
+.page-section {
+  width: 100%;
+  padding: 2.5rem 0 3.5rem;
+}
+
+.page-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.page-heading {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #bb1616; /* main color */
+  background-image: url("../img/bg-heading.webp");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  min-height: 92px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+}
+
+.page-lead {
+  margin: 0.75rem auto 0;
+  max-width: 60ch;
+  color: #fff;
+  opacity: 0.95;
+}
+
+.info-card {
+  margin: 1.5rem auto 0;
+  max-width: 900px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  padding: 1.5rem;
+  backdrop-filter: blur(2px);
+}
+
+.info-subtitle {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #bb1616; /* main color */
+}
+
+.info-text {
+  margin: 0;
+  line-height: 1.8;
+}
+
+.info-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.info-list li {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.info-label {
+  font-weight: 900;
+  color: #ffd83a; /* accent */
+}
+
+.info-value {
+  color: #fff;
+}
+
+.info-divider {
+  border: none;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 1.25rem 0;
+}
+
+.text-link {
+  color: #ffd83a;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.text-link:hover {
+  filter: brightness(1.05);
+  text-decoration: underline;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .page-title {
+    font-size: 1.6rem;
+    min-height: 82px;
+  }
+
+  .info-list li {
+    grid-template-columns: 1fr;
+  }
+
+  .info-label {
+    display: inline-block;
   }
 }
