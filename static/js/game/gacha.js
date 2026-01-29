@@ -1,40 +1,81 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const btn = document.getElementById("gachaBtn");
-  const video = document.getElementById("gachaVideo");
-  const result = document.getElementById("result");
+  const canvas = document.getElementById("gacha-canvas");
+  const ctx = canvas.getContext("2d");
 
-  if (!btn || !video || !result) {
-    console.error("[gacha] elements not found", { btn, video, result });
-    return;
+  if (!canvas || !ctx) return;
+
+  const canvasWidth = canvas.width;
+  const canvasHeight = canvas.height;
+  const redirectUrl = canvas.dataset.redirectUrl;
+
+  const items = ["10%引き券", "5%引き券", "ハズレ"];
+  const weights = [0.1, 0.2, 0.7];
+  let spinning = false;
+  let selectedItem = null;
+
+  function drawCenterPrompt() {
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+    ctx.font = "32px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("真ん中を押してね", canvasWidth / 2, canvasHeight / 2);
   }
 
-  const drawUrl = btn.dataset.drawUrl || "/draw";
-  console.log("[gacha] ready. drawUrl =", drawUrl);
-
-  btn.addEventListener("click", () => {
-    console.log("[gacha] click");
-    result.textContent = "";
-
-    video.style.display = "block";
-    video.currentTime = 0;
-
-    const p = video.play();
-    if (p && typeof p.catch === "function") {
-      p.catch((err) => console.error("[gacha] video.play() failed:", err));
+  function drawResult() {
+    const rand = Math.random();
+    let sum = 0;
+    for (let i = 0; i < items.length; i++) {
+      sum += weights[i];
+      if (rand < sum) return items[i];
     }
-  });
+    return items[items.length - 1];
+  }
 
-  video.addEventListener("ended", async () => {
-    console.log("[gacha] video ended -> fetch");
-    try {
-      const res = await fetch(drawUrl, { method: "GET" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-      const data = await res.json();
-      result.textContent = "報酬：" + data.reward;
-    } catch (err) {
-      console.error("[gacha] fetch failed:", err);
-      result.textContent = "通信エラーが発生しました";
+  function dropItem(item, callback) {
+    let yPos = 0;
+    function drop() {
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+      ctx.font = "40px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(item, canvasWidth / 2, yPos);
+      yPos += 5;
+      if (yPos < canvasHeight / 2 + 50) {
+        requestAnimationFrame(drop);
+      } else {
+        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+        ctx.fillText("結果: " + item, canvasWidth / 2, canvasHeight / 2);
+      
+        // ✅ 当選した割引券をサーバーに送信
+        if (item === "10%引き券" || item === "5%引き券") {
+          fetch("/apply_discount", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ coupon: item }),
+          });
+        }
+      
+        if (callback) callback();
+      }
     }
-  });
+    drop();
+  }
+
+
+  function startGacha() {
+    if (spinning) return;
+    spinning = true;
+    selectedItem = drawResult();
+    dropItem(selectedItem, () => {
+      setTimeout(() => {
+        window.location.href = redirectUrl;
+      }, 2000);
+    });
+  }
+
+  canvas.addEventListener("click", startGacha);
+
+  drawCenterPrompt();
 });

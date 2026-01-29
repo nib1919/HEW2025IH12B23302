@@ -249,6 +249,17 @@ def draw():
 
     return jsonify({"reward": reward})
 
+from flask import session, request, jsonify
+
+@app.route("/apply_discount", methods=["POST"])
+def apply_discount():
+    data = request.get_json()
+    coupon = data.get("coupon")
+    if coupon:
+        # セッションに保存
+        session['discount_coupon'] = coupon
+    return jsonify({"status": "ok"})
+
 
 # ---------------------------------------------------------
 #  新規登録
@@ -437,9 +448,23 @@ def checkout():
 
     total = sum(item["quantity"] * item["price"] for item in items)
 
-    return render_template("pages/checkout.html",
-                           items=items,
-                           total=total)
+    # セッションの割引券をチェック
+    discount = 0
+    coupon = session.get("discount_coupon")
+    if coupon == "10%引き券":
+        discount = total * 0.10
+    elif coupon == "5%引き券":
+        discount = total * 0.05
+
+    total_after_discount = total - discount
+
+    return render_template(
+        "pages/checkout.html",
+        items=items,
+        total=total_after_discount,
+        discount=discount,
+        coupon=coupon
+    )
 
 
 # ---------------------------------------------------------
@@ -493,8 +518,16 @@ def checkout_confirm():
         conn.close()
         return redirect(url_for("cart"))
 
+    # 割引券確認
+    discount_coupon = session.pop("discount_coupon", None)
     total = sum(item["quantity"] * item["price"] for item in cart_items)
 
+    if discount_coupon == "10%引き券":
+        total = int(total * 0.9)
+    elif discount_coupon == "5%引き券":
+        total = int(total * 0.95)
+
+    # 注文登録
     cursor = conn.execute("""
         INSERT INTO orders (userID, total)
         VALUES (?, ?)
@@ -510,19 +543,12 @@ def checkout_confirm():
     conn.execute("DELETE FROM carts WHERE userID=?", (user_id,))
     conn.commit()
 
-    user_email_row = conn.execute("""
-        SELECT email FROM users WHERE userID=?
-    """, (user_id,)).fetchone()
-
+    user_email_row = conn.execute("SELECT email FROM users WHERE userID=?", (user_id,)).fetchone()
     conn.close()
 
-    # メール送信先が取れない場合（保険）
-    if not user_email_row:
-        flash("購入は完了しましたが、メールアドレスの取得に失敗しました。")
-        return redirect(url_for("order_complete", order_id=order_id, total=total))
+    user_email = user_email_row["email"] if user_email_row else None
 
-    user_email = user_email_row["email"]
-
+    # メール作成
     rows = ""
     for item in cart_items:
         rows += f"""
@@ -543,12 +569,13 @@ def checkout_confirm():
     <p>合計: <strong>¥{total}</strong></p>
     """
 
-    msg = Message(
-        subject="ご注文ありがとうございます",
-        recipients=[user_email],
-        html=html_body
-    )
-    mail.send(msg)
+    if user_email:
+        msg = Message(
+            subject="ご注文ありがとうございます",
+            recipients=[user_email],
+            html=html_body
+        )
+        mail.send(msg)
 
     return redirect(url_for("order_complete", order_id=order_id, total=total))
 

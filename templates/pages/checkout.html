@@ -29,7 +29,13 @@
     </div>
 
     <div class="checkout-total">
+        {% if coupon %}
+        <p>割引券: <strong>{{ coupon }}</strong></p>
+        <p>割引額: <strong>¥{{ discount|int }}</strong></p>
+        <p>割引後合計: <strong>¥{{ total|int }}</strong></p>
+        {% else %}
         <p>合計金額: <strong>¥{{ total }}</strong></p>
+        {% endif %}
     </div>
 
     <form action="{{ url_for('checkout_confirm') }}" method="post" class="checkout-form">

@@ -6,7 +6,8 @@
 <div class="gacha-wrapper">
 
     <!-- ===== Canvas Game Area ===== -->
-    <canvas id="gacha-canvas" width="480" height="720"></canvas>
+    <canvas id="gacha-canvas" width="480" height="720"
+        data-redirect-url="{{ url_for('index') }}"></canvas>
 
     <!-- ===== Sounds ===== -->
     <audio id="bgm" src="{{ url_for('static', filename='audio/bgm.mp3') }}" loop></audio>
@@ -28,5 +29,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/game-gacha-canvas.js') }}"></script>
+<script src="{{ url_for('static', filename='js/game/gacha.js') }}"></script>
 {% endblock %}
