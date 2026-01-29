@@ -41,6 +41,31 @@ body {
 }
 
 
+main h1 {
+  background-image: url("../img/bg-headings.webp");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+
+  font-family: "Shippori Antique B1", sans-serif;
+  font-size: 2.2rem;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: -0.1rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 130px;
+  padding: 1rem 2rem 1.2rem 2rem;
+  margin: 2rem auto 1.5rem auto;
+
+  color: #990e0e;
+  text-align: center;
+}
+
+
 
 /********************************************************************
  *  1. HEADER（ヘッダー＆ナビゲーション）
@@ -279,7 +304,6 @@ body {
   from { transform: translateX(0); }
   to   { transform: translateX(-100%); }
 }
-
 
 
 /********************************************************************

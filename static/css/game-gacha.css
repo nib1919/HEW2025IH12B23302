@@ -1,41 +1,140 @@
-.gacha-wrapper {
+/* =========================================================
+   ガチャ (Canvas不使用) - CSS設定 (画像溢れ修正 + ポップアニメーション)
+   ========================================================= */
+
+/* ステージ設定 */
+.gacha-stage {
+  position: relative;
+  width: min(520px, 92vw);
+  margin: 0 auto;
+}
+
+/* マシン本体：レイアウト崩れ防止のため幅を100%に固定 */
+.machine {
   width: 100%;
-  display: flex;
-  justify-content: center;
-  padding: 2rem 0;
-  position: relative;
-  z-index: 5;
+  height: auto;
+  display: block;
 }
 
-#gacha-canvas {
-  background: radial-gradient(circle, #fdf6e3, #e0cda9);
-  border-radius: 12px;
-  position: relative;
-  z-index: 10;
-
-  box-shadow: 0 0 20px rgba(0,0,0,0.15);
+/* コインのオーバーレイ */
+.coin {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: 64px;
+  height: auto;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
-@media (max-width: 768px) {
-  #gacha-canvas {
-    width: 360px;
-    height: 540px;
-  }
+/* コインアニメーションのトリガー */
+.coin.is-animating {
+  animation: coinDrop 900ms ease-in-out forwards;
 }
+
+@keyframes coinDrop {
+  0%   { opacity: 0; transform: translate(-50%, -40px); }
+  15%  { opacity: 1; }
+  70%  { opacity: 1; transform: translate(-50%, 120px); }
+  100% { opacity: 0; transform: translate(-50%, 160px); }
+}
+
+/* ボタン */
 .gacha-button {
-  margin-top: 1rem;
+  display: block;
+  margin: 16px auto 0;
   padding: 12px 32px;
-  font-size: 20px;
-  font-weight: bold;
-  border: none;
+  font-size: 18px;
+  font-weight: 700;
+  border: 0;
   border-radius: 10px;
   cursor: pointer;
-  background: gold;
-  box-shadow: 0 4px 0 #b8860b;
-  transition: 0.2s;
 }
 
-.gacha-button:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 #b8860b;
+/* モーダル外枠 */
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  z-index: 999;
+}
+
+.modal.is-open {
+  display: block;
+}
+
+/* 背景の暗転 */
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* モーダルパネル */
+.modal__panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(420px, 92vw);
+  max-height: 86vh;          /* 小さな画面での溢れ防止 */
+  transform: translate(-50%, -50%);
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  overflow: hidden;          /* 画像がはみ出さないように制御 */
+}
+
+/* カプセル画像 */
+.capsule-img {
+  display: block;
+  width: min(220px, 60vw);   /* 表示サイズを制御 */
+  max-width: 100%;
+  height: auto;
+  max-height: 40vh;
+  object-fit: contain;
+  margin: 0 auto 12px;
+
+  /* 出現アニメーションの初期状態 */
+  transform: scale(0.2);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* ポップアップアニメーションのトリガー */
+.capsule-img.is-pop {
+  animation: popIn 320ms cubic-bezier(.2, .9, .2, 1.2) forwards;
+}
+
+@keyframes popIn {
+  0%   { transform: scale(0.2); opacity: 0; }
+  80%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.result-text {
+  font-size: 18px;
+  margin: 8px 0 16px;
+  font-weight: 700;
+}
+
+.modal__close {
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* モバイル対応：余白とサイズの微調整 */
+@media (max-width: 480px) {
+  .modal__panel {
+    padding: 18px;
+    border-radius: 14px;
+  }
+  .capsule-img {
+    width: min(200px, 70vw);
+    max-height: 36vh;
+  }
 }

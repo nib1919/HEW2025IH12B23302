@@ -3,29 +3,30 @@
 {% block title %}ガチャ | デジタル昭和横丁{% endblock %}
 
 {% block content %}
-<div class="gacha-wrapper">
+<div class="gacha-stage">
+    <img class="machine" src="{{ url_for('static', filename='img/game-gacha/gachagacha.webp') }}" alt="gacha machine" />
 
-    <!-- ===== Canvas Game Area ===== -->
-    <canvas id="gacha-canvas" width="480" height="720"
-        data-redirect-url="{{ url_for('index') }}"></canvas>
-
-    <!-- ===== Sounds ===== -->
-    <audio id="bgm" src="{{ url_for('static', filename='audio/bgm.mp3') }}" loop></audio>
-    <audio id="sfx-insert" src="{{ url_for('static', filename='audio/insert.mp3') }}"></audio>
-    <audio id="sfx-drop" src="{{ url_for('static', filename='audio/drop.mp3') }}"></audio>
-    <audio id="sfx-rare" src="{{ url_for('static', filename='audio/rare.mp3') }}"></audio>
-
-    <!-- ===== Image Asset Paths for JS ===== -->
-    <div id="gacha-assets"
-         data-machine="{{ url_for('static', filename='img/game-gacha/gachagacha.png') }}"
-         data-coin="{{ url_for('static', filename='img/game-gacha/money.png') }}"
-         data-blue="{{ url_for('static', filename='img/game-gacha/blue.png') }}"
-         data-red="{{ url_for('static', filename='img/game-gacha/red.png') }}"
-         data-green="{{ url_for('static', filename='img/game-gacha/green.png') }}"
-         data-gold="{{ url_for('static', filename='img/game-gacha/gold.png') }}">
-    </div>
-
+    <img class="coin" src="{{ url_for('static', filename='img/game-gacha/money.png') }}" alt="coin" />
 </div>
+
+<button id="gachaStart" class="gacha-button">スタート！</button>
+
+<div id="gachaModal" class="modal" aria-hidden="true">
+    <div class="modal__backdrop"></div>
+
+    <div class="modal__panel" role="dialog" aria-modal="true">
+        <img id="capsuleImg" class="capsule-img" src="" alt="gacha capsule" />
+
+        <p id="resultText" class="result-text"></p>
+
+        <button id="closeModal" class="modal__close">オッケー</button>
+    </div>
+</div>
+
+<div id="gacha-assets" data-capsule-gold="{{ url_for('static', filename='img/game-gacha/gold.webp') }}"
+    data-capsule-blue="{{ url_for('static', filename='img/game-gacha/blue.webp') }}"
+    data-capsule-red="{{ url_for('static', filename='img/game-gacha/red.webp') }}"></div>
+
 {% endblock %}
 
 {% block scripts %}
