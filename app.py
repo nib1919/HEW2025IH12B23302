@@ -732,8 +732,6 @@ def search():
     ])
 
 
-
-
 # ミニゲーム入口
 @app.route("/game")
 def game():
@@ -741,7 +739,7 @@ def game():
 
 # じゃんけん（とりあえずページだけ。後で実装）
 @app.route("/janken")
-def janken(): 
+def janken():
     return render_template("pages/game-janken.html")
 
 # サイト概要

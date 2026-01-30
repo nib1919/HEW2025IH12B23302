@@ -253,11 +253,12 @@ main h1 {
 }
 
 /* ドロップダウンメニュー */
-.dropdown-menu {
+/* .dropdown-menu {
   position: absolute;
   top: 100%;
   left: 0;
   width: 200px;
+  height: 300px;
 
   background: rgba(33, 62, 102, 0.9);
   border: 2px solid white;
@@ -269,33 +270,95 @@ main h1 {
   z-index: 10040;
 
   font-size: 1.1em;
+} */
+
+/* dropdown menu (fade + even items) */
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 200px;
+
+  background: rgba(33, 62, 102, 0.9);
+  border: 2px solid white;
+
+  /* fade in/out */
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  visibility: hidden; /* avoid clickable/Focusable when hidden */
+
+  transition: opacity 200ms ease, transform 200ms ease, visibility 0s linear 200ms;
+
+  /* keep it in layout for animation */
+  display: block;
+
+  padding: 0.5rem;
+  z-index: 10040;
+  font-size: 1.1em;
+
+  /* optional: gives a nicer panel feel */
+  border-radius: 6px;
 }
 
+.dropdown-menu.is-open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  visibility: visible;
+  transition: opacity 200ms ease, transform 200ms ease, visibility 0s;
+}
+
+/* reset ul */
+.dropdown-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  /* make items visually “even” by controlling height */
+  height: 260px; /* adjust as you like (or remove if you don't want fixed height) */
+}
+
+/* each item shares the available height */
 .dropdown-menu ul li {
-  padding: 0.6rem 1rem;
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 0.6rem;
+
+  padding: 0 1rem;
+  border-radius: 4px;
 }
 
+/* link fills the whole li so hover/click feels consistent */
+.dropdown-menu ul li a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  color: white;
+  text-decoration: none;
+
+  /* vertical padding handled here (keeps equal-height look stable) */
+  height: 100%;
+}
+
+/* icon */
 .dropdown-menu img {
   width: 30px;
   height: 30px;
+  flex: 0 0 30px;
 }
 
-.dropdown-menu li:hover {
+/* hover */
+.dropdown-menu ul li:hover {
   background: rgba(255, 255, 255, 0.15);
 }
 
-.dropdown-menu ul li a {
-  pointer-events: auto;
-  color: white;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  text-decoration: none;
-  padding: 0.5rem 0;
-}
 
 /* .wip {
   color: #999;
@@ -443,6 +506,12 @@ main h1 {
   outline-offset: -8px;
 }
 
+.item-card img:hover {
+  filter: saturate(1.3);
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+}
+
 .item-card p {
   line-height: 1.5rem;
   padding: 0;
@@ -496,9 +565,9 @@ main h1 {
 
 .product-page {
   display: flex;
-  gap: 2rem;
+  gap: 3rem;
   max-width: 960px;
-  margin: 2rem auto;
+  margin: 4rem auto;
 }
 
 .product-image img {
@@ -522,7 +591,7 @@ main h1 {
 }
 
 .product-desc {
-  margin-top: 1rem;
+  margin: 3rem auto;
   line-height: 1.7;
 }
 

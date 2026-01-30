@@ -10,18 +10,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const menuBtn = document.getElementById("menuBtn");
   const dropdown = document.getElementById("dropdownMenu");
 
-  if (menuBtn && dropdown) {
-    menuBtn.addEventListener("click", () => {
-      dropdown.style.display =
-        dropdown.style.display === "flex" ? "none" : "flex";
-    });
+  if (!menuBtn || !dropdown) return;
 
-    document.addEventListener("click", (e) => {
-      if (!menuBtn.contains(e.target) && !dropdown.contains(e.target)) {
-        dropdown.style.display = "none";
-      }
-    });
-  }
+  // 菜单按钮点击
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation(); // 防止立刻被 document click 关掉
+    dropdown.classList.toggle("is-open");
+  });
+
+  // 点击 dropdown 内部，不关闭
+  dropdown.addEventListener("click", (e) => {
+    e.stopPropagation();
+  });
+
+  // 点击空白处关闭
+  document.addEventListener("click", () => {
+    dropdown.classList.remove("is-open");
+  });
 
 });
 
