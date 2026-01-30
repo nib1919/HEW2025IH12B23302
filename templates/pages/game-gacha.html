@@ -3,13 +3,16 @@
 {% block title %}ガチャ | デジタル昭和横丁{% endblock %}
 
 {% block content %}
-<div class="gacha-stage">
-    <img class="machine" src="{{ url_for('static', filename='img/game-gacha/gachagacha.webp') }}" alt="gacha machine" />
+<div class="game-wrapper">
+    <div class="gacha-stage">
+        <img class="machine" src="{{ url_for('static', filename='img/game-gacha/gachagacha.webp') }}"
+            alt="gacha machine" />
 
-    <img class="coin" src="{{ url_for('static', filename='img/game-gacha/money.png') }}" alt="coin" />
+        <img class="coin" src="{{ url_for('static', filename='img/game-gacha/money.png') }}" alt="coin" />
+    </div>
+
+    <button id="gachaStart" class="gacha-button">スタート！</button>
 </div>
-
-<button id="gachaStart" class="gacha-button">スタート！</button>
 
 <div id="gachaModal" class="modal" aria-hidden="true">
     <div class="modal__backdrop"></div>
