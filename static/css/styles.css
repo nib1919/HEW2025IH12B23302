@@ -394,7 +394,6 @@ main h1 {
 /********************************************************************
  *  4. バナー（カルーセル） 50vw
  ********************************************************************/
-/* ===== カルーセル: 各ビューポート50%、シームレス、オーバーフローなし ===== */
 .banner-area {
   width: 100%;
   overflow: hidden;
@@ -402,21 +401,17 @@ main h1 {
   margin: 3rem 0;
 }
 
-/* width: 200% は指定せず、trackのコンテンツ量で幅を自動決定させる */
 .carousel {
   width: 100%;
 }
 
-/* 軌道（トラック）：要素を横一列に並べ、折り返しなし。移動アニメーションを適用 */
 .banner-track {
   display: flex;
   flex-wrap: nowrap;
   width: max-content;
   /* コンテンツに応じて総幅を決定 */
   gap: 1rem;
-  /* 画像間の余白 1rem */
   padding: 0 0.5rem;
-  /* 視覚的な余白（任意） */
   animation: banner-scroll 24s linear infinite;
   will-change: transform;
 }
@@ -433,7 +428,6 @@ main h1 {
   display: block;
 }
 
-/* ホバー時に一時停止（CSSのみ、JS不要） */
 .banner-area:hover .banner-track {
   animation-play-state: paused;
 }
@@ -875,7 +869,7 @@ main h1 {
 
 
 /********************************************************************
- * 12. GAME（game.css 統合分）
+ * 12. GAME
  ********************************************************************/
 /* =========================
    ミニゲーム入口
@@ -947,7 +941,7 @@ main h1 {
 }
 
 /* =========================
-   テクスチャ層（ヘッダーと同等の質感）
+   テクスチャ層
 ========================= */
 .footer::before {
   content: "";
@@ -1121,7 +1115,6 @@ main h1 {
 .info-label {
   font-weight: 900;
   color: var(--accent);
-  /* accent */
 }
 
 .info-value {
