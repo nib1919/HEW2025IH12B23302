@@ -96,35 +96,43 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ---------- イベントリスナー ----------
-
     startBtn?.addEventListener("click", async () => {
         if (spinning) return;
+
+        // 🔽 まずサーバーで回数チェック＆消費
+        const res = await fetch("/gacha/use", { method: "POST" });
+        const data = await res.json();
+
+        if (!data.ok) {
+            alert(data.message);
+            return;
+        }
+
         spinning = true;
         startBtn.disabled = true;
 
+        // 🔽 ここで初めて結果を決める
         const result = pickWeighted();
 
-        // コイン投入アニメーション（コイン要素がある場合）
+        // コイン投入アニメーション
         if (coin) {
             coin.classList.remove("is-animating");
             void coin.offsetWidth;
             coin.classList.add("is-animating");
             await waitAnimationEnd(coin);
         } else {
-            // コインがない場合は、演出として少し待機
             await wait(500);
         }
 
-        // 当選クーポンをサーバーに送信（任意）
+        // クーポン送信
         if (result === "10%引き券" || result === "5%引き券") {
             fetch("/apply_discount", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ coupon: result }),
-            }).catch(() => { });
+            }).catch(() => {});
         }
 
-        // 結果確定・演出終了の1秒後にモーダルを表示
         await wait(1000);
         openModal(result);
 

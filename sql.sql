@@ -77,4 +77,6 @@ SET pDescription =
 30本セットなので、シェアにもまとめ買いにも便利なサイズとなっています。'
 WHERE pID = 1;
 
+ALTER TABLE users ADD COLUMN gacha_count INTEGER DEFAULT 0;
+
 pip install Flask Flask-Mail Werkzeug MarkupSafe

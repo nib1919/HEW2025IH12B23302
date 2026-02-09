@@ -148,6 +148,18 @@ def init_db():
     )
     """)
 
+    # order_items テーブル（注文商品）
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS users (
+        userID INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+
     conn.commit()
     conn.close()
 
@@ -189,15 +201,26 @@ def index():
     """
     recommended = conn.execute(sql_rec, (current_month,)).fetchall()
 
+    # 🔽 追加：ガチャ残り回数
+    gacha_count = 0
+    user_id = session.get("user_id")
+    if user_id:
+        row = conn.execute(
+            "SELECT gacha_count FROM users WHERE userID = ?",
+            (user_id,)
+        ).fetchone()
+        if row:
+            gacha_count = row["gacha_count"]
+
     conn.close()
 
     return render_template(
         "pages/index.html",
         recommended=recommended,
         all_products=all_products,
-        q=q
+        q=q,
+        gacha_count=gacha_count  # ← 渡す
     )
-
 
 
 # ---------------------------------------------------------
@@ -228,6 +251,33 @@ def product():
 @app.route("/gacha")
 def gacha():
     return render_template("pages/game-gacha.html")
+
+@app.route("/gacha/use", methods=["POST"])
+def gacha_use():
+    user_id = session.get("user_id")
+    if not user_id:
+        return {"ok": False, "message": "ログインしてください"}
+
+    conn = get_db()
+
+    row = conn.execute(
+        "SELECT gacha_count FROM users WHERE userID = ?",
+        (user_id,)
+    ).fetchone()
+
+    if not row or row["gacha_count"] <= 0:
+        conn.close()
+        return {"ok": False, "message": "ガチャ回数がありません"}
+
+    # 🔽 1回消費
+    conn.execute(
+        "UPDATE users SET gacha_count = gacha_count - 1 WHERE userID = ?",
+        (user_id,)
+    )
+    conn.commit()
+    conn.close()
+
+    return {"ok": True}
 
 
 # ---------------------------------------------------------
@@ -506,8 +556,9 @@ def checkout_confirm():
         return redirect(url_for("login"))
 
     conn = get_db()
+
     cart_items = conn.execute("""
-        SELECT c.pID, c.quantity, p.price, p.pName
+        SELECT c.pID, c.quantity, p.price, p.pName, p.stock
         FROM carts c
         JOIN products p ON c.pID = p.pID
         WHERE c.userID = ?
@@ -518,6 +569,13 @@ def checkout_confirm():
         conn.close()
         return redirect(url_for("cart"))
 
+    # ===== 在庫チェック（最重要）=====
+    for item in cart_items:
+        if item["quantity"] > item["stock"]:
+            conn.close()
+            flash(f"{item['pName']} の在庫が不足しています（残り {item['stock']} 個）")
+            return redirect(url_for("cart"))
+
     # 割引券確認
     discount_coupon = session.pop("discount_coupon", None)
     total = sum(item["quantity"] * item["price"] for item in cart_items)
@@ -527,28 +585,48 @@ def checkout_confirm():
     elif discount_coupon == "5%引き券":
         total = int(total * 0.95)
 
-    # 注文登録
+    # ===== ガチャ回数付与 =====
+    bonus = total // 5000
+    if bonus > 0:
+        conn.execute(
+            "UPDATE users SET gacha_count = gacha_count + ? WHERE userID = ?",
+            (bonus, user_id)
+        )
+
+    # ===== 注文登録 =====
     cursor = conn.execute("""
         INSERT INTO orders (userID, total)
         VALUES (?, ?)
     """, (user_id, total))
     order_id = cursor.lastrowid
 
+    # ===== 注文明細 + 在庫減算 =====
     for item in cart_items:
         conn.execute("""
             INSERT INTO order_items (orderID, pID, quantity, price)
             VALUES (?, ?, ?, ?)
         """, (order_id, item["pID"], item["quantity"], item["price"]))
 
-    conn.execute("DELETE FROM carts WHERE userID=?", (user_id,))
+        # 🔽 在庫を減らす
+        conn.execute("""
+            UPDATE products
+            SET stock = stock - ?
+            WHERE pID = ?
+        """, (item["quantity"], item["pID"]))
+
+    # カート削除
+    conn.execute("DELETE FROM carts WHERE userID = ?", (user_id,))
     conn.commit()
 
-    user_email_row = conn.execute("SELECT email FROM users WHERE userID=?", (user_id,)).fetchone()
+    # ===== メール送信 =====
+    user_email_row = conn.execute(
+        "SELECT email FROM users WHERE userID = ?",
+        (user_id,)
+    ).fetchone()
     conn.close()
 
     user_email = user_email_row["email"] if user_email_row else None
 
-    # メール作成
     rows = ""
     for item in cart_items:
         rows += f"""
@@ -590,28 +668,35 @@ def order_complete(order_id):
                            order_id=order_id,
                            total=total)
 
-
-# ---------------------------------------------------------
-#  商品一覧ページ
-# ---------------------------------------------------------
-
-@app.route("/products_list")
-def product_list_page():
-    conn = get_db()
-    products = conn.execute("SELECT * FROM products").fetchall()
-    conn.close()
-    return render_template("product_list.html", products=products)
-
-
 # ---------------------------------------------------------
 #  管理：商品一覧
 # ---------------------------------------------------------
-@app.route("/products")
-def product_list():
+@app.route("/admin/stock", methods=["GET", "POST"])
+def admin_stock():
     conn = get_db()
-    products = conn.execute("SELECT * FROM products").fetchall()
+
+    # 在庫更新処理
+    if request.method == "POST":
+        pID = request.form.get("pID")
+        stock = request.form.get("stock")
+
+        if pID is not None and stock is not None:
+            conn.execute(
+                "UPDATE products SET stock = ? WHERE pID = ?",
+                (int(stock), int(pID))
+            )
+            conn.commit()
+
+    # 商品一覧取得
+    products = conn.execute("""
+        SELECT pID, pName, price, stock
+        FROM products
+        ORDER BY pID
+    """).fetchall()
+
     conn.close()
-    return render_template("pages/products.html", products=products)
+    return render_template("pages/admin_stock.html", products=products)
+
 
 
 # ---------------------------------------------------------
@@ -625,7 +710,7 @@ def allowed_file(filename):
 def add_product():
     conn = get_db()
     if request.method == "POST":
-        tagID = request.form["tagID"]
+        tagID = request.form.get("tagID")
         pName = request.form["pName"]
         price = request.form["price"]
         pDescription = request.form["pDescription"]
@@ -646,7 +731,7 @@ def add_product():
 
         conn.commit()
         conn.close()
-        return redirect(url_for("product_list"))
+        return redirect(url_for("add_product"))
 
     tags = conn.execute("SELECT * FROM tags").fetchall()
     conn.close()
@@ -700,7 +785,7 @@ def delete_product(pID):
     conn.execute("DELETE FROM products WHERE pID=?", (pID,))
     conn.commit()
     conn.close()
-    return redirect(url_for("product_list"))
+    return redirect(url_for("admin_stock"))
 
 # ---------------------------------------------------------
 #  検索API

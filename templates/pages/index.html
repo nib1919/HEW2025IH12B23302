@@ -3,6 +3,14 @@
 {% block title %}ホーム | デジタル昭和横丁{% endblock %}
 
 {% block content %}
+{% if gacha_count is not none %}
+<section class="gacha-status">
+    <p class="gacha-remaining">
+        🎁 わくわく券：<strong>{{ gacha_count }}</strong> 枚
+    </p>
+</section>
+{% endif %}
+
 <div id="productList"></div>
 
 <section class="main-visual">

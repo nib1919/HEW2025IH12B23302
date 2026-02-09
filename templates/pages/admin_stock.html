@@ -1,0 +1,51 @@
+{% extends "layout/base.html" %}
+
+{% block title %}商品管理 | デジタル昭和横丁{% endblock %}
+
+{% block content %}
+
+<div class="admin-container">
+
+    <h1 class="admin-title">商品管理</h1>
+
+    <div class="admin-actions">
+        <a href="{{ url_for('add_product') }}" class="admin-add-btn">＋ 新規追加</a>
+    </div>
+
+    <h1>在庫管理（管理者）</h1>
+
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>ID</th>
+            <th>商品名</th>
+            <th>価格</th>
+            <th>在庫</th>
+            <th>更新</th>
+        </tr>
+
+        {% for p in products %}
+        <tr>
+            <form method="POST">
+                <td>{{ p.pID }}</td>
+                <td>{{ p.pName }}</td>
+                <td>¥{{ p.price }}</td>
+                <td>
+                    <input type="number" name="stock" value="{{ p.stock }}" min="0">
+                    <input type="hidden" name="pID" value="{{ p.pID }}">
+                </td>
+                <td>
+                    <button type="submit">更新</button>
+                </td>
+            </form>
+            <td>
+                <form method="POST" action="{{ url_for('delete_product', pID=p.pID) }}" onsubmit="return confirm('本当に削除しますか？');">
+                    <button type="submit">削除</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+
+{% endblock %}
