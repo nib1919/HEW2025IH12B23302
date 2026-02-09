@@ -2,13 +2,10 @@
 
 {% block title %}じゃんけん | デジタル昭和横丁{% endblock %}
 
-
-
 {% block content %}
 <div class="janken-wrapper">
     <div class="janken-container">
-        <h1 class="janken-title">🎮 じゃんけんゲーム 🎮</h1>
-        
+
         <!-- ゲーム情報表示エリア -->
         <div class="janken-info">
             <div class="score-board">
@@ -27,6 +24,9 @@
 
             <div class="game-status" id="game-status">
                 コンピューターに勝ってポイントを獲得しよう！
+            </div>
+            <div class="match-score" id="match-score">
+                0勝 0敗（0 / 3戦）
             </div>
         </div>
 
@@ -74,11 +74,12 @@
         <div class="janken-rules">
             <h3>ゲームルール</h3>
             <ul>
+                <li>コンピューターに勝つと1０％割引券が貰えるよ</li>
+                <li>3回勝負だ</li>
                 <li>グー vs チョキ → グーの勝ち</li>
                 <li>チョキ vs パー → チョキの勝ち</li>
                 <li>パー vs グー → パーの勝ち</li>
                 <li>同じ手 → あいこ</li>
-                <li>連続で3勝するとボーナスポイント！</li>
             </ul>
         </div>
 

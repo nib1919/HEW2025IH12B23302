@@ -9,8 +9,7 @@
 
     <!-- 商品画像 -->
     <div class="product-image">
-      <img src="{{ url_for('static', filename='img/products/' ~ product['image']) }}"
-           alt="{{ product['pName'] }}">
+      <img src="{{ url_for('static', filename='img/products/' ~ product['image']) }}" alt="{{ product['pName'] }}">
     </div>
 
     <!-- 商品情報 -->
@@ -23,7 +22,7 @@
         <span>{{ product['pName'] }}</span>
       </nav>
 
-      <h1 class="product-title">{{ product['pName'] }}</h1>
+      <h2 class="product-title">{{ product['pName'] }}</h2>
 
       <p class="product-price">
         ¥{{ product['price'] }}<span class="price-tax">（税込み）</span></span>
@@ -40,20 +39,20 @@
 
       <!-- カート追加フォーム -->
       <form action="{{ url_for('add_to_cart', pID=product['pID']) }}" method="post">
-      <label class="quantity-label">
-        数量:
-        <select name="quantity">
-          {% for i in range(1, 201) %}
-          <option value="{{ i }}">{{ i }}</option>
-          {% endfor %}
-        </select>
-      </label>
-    
-      <button type="submit" class="add-cart-btn">
-        <img src="{{ url_for('static', filename='img/icons-cart-w.png') }}" alt="">
-        かごに入れる
-      </button>
-    </form>
+        <label class="quantity-label">
+          数量:
+          <select name="quantity">
+            {% for i in range(1, 201) %}
+            <option value="{{ i }}">{{ i }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <button type="submit" class="add-cart-btn">
+          <img src="{{ url_for('static', filename='img/icons-cart-w.png') }}" alt="">
+          かごに入れる
+        </button>
+      </form>
 
 
     </div>

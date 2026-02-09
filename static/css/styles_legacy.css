@@ -1,9 +1,225 @@
+/********************************************************************
+ *  0. RESET・基本設定
+ ********************************************************************/
 @charset "utf-8";
+
+/* 共通リセット */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  transition: 0.3s;
+}
+
+a { text-decoration: none; }
+p { margin: 1.25rem 0; }
+
+ul, ol {
+  list-style: none;
+  padding: 0;
+}
+
+::selection {
+  background: #990e0e;
+  color: white;
+}
+
+/* カラーテーマ・変数 */
+:root {
+  --main-color: #fff;
+  --accent: #ffd83a;
+  --footer-text: #ddd;
+  --max-width: 1200px;
+}
+
+body {
+  background-color: #b57c57;
+  color: white;
+  font-family: "Zen Maru Gothic", sans-serif;
+  font-weight: 500;
+  min-width: 320px;
+}
+
+
+
+/********************************************************************
+ *  1. HEADER（ヘッダー＆ナビゲーション）
+ ********************************************************************/
+.header {
+  background-color: #ad6e45;
+  padding: 0rem 1rem;
+}
+
+.nav {
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  width: 100%;
+}
+
+/* サイトロゴ */
+.site-logo {
+  display: flex;
+  align-items: center;
+  margin-right: 1rem;
+}
+
+.site-logo img {
+  height: 40px;   /* ロゴの高さ（調整可能） */
+  width: auto;
+  cursor: pointer;
+}
+
+/* ハンバーガーメニュー */
+.hamburger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 10010;
+  pointer-events: auto;
+}
+
+.hamburger img {
+  height: 1.5rem;
+  width: auto;
+}
+
+/* 検索バー */
+.search-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  max-width: 500px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.search-bar input {
+  flex: 1;
+  border: none;
+  padding: 0.5rem 1rem;
+}
+
+.search-btn {
+  background: transparent;
+  border: none;
+  padding: 0.5rem;
+  cursor: pointer;
+}
+
+.search-btn img {
+  height: 1.5em;
+}
+
+.icon img {
+  height: 1.5rem;
+}
+
+/* ナビ・リンク */
+.nav-links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.nav-links a {
+  color: var(--main-color);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nav-links a:hover {
+  color: var(--accent);
+}
+
+/* ロゴ + ハンバーガーを横並び */
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.logo {
+  height: 28px;
+  width: auto;
+  cursor: pointer;
+}
+
+/* ハンバーガーの整列 */
+.hamburger img {
+  height: 24px;
+  width: auto;
+}
+
+
+
+
+/********************************************************************
+ *  2. ドロップダウンメニュー
+ ********************************************************************/
+.menu-wrapper {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 200px;
+
+  background: rgba(33, 62, 102, 0.9);
+  border: 2px solid white;
+
+  display: none;
+  flex-direction: column;
+
+  padding: 0.5rem;
+  z-index: 99999;
+
+  font-size: 1.1em;
+}
+
+.dropdown-menu ul li {
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.dropdown-menu img {
+  width: 30px;
+  height: 30px;
+}
+
+.dropdown-menu li:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.dropdown-menu ul li a {
+  pointer-events: auto;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  padding: 0.5rem 0;
+}
+
+.wip {
+  color: #999;
+}
+
 
 /********************************************************************
  *  3. MAIN VISUAL（メインビジュアル）
  ********************************************************************/
-.main-visual { width: 100%; }
+.main-visual {
+  width: 100%;
+}
 
 .main-visual img {
   width: 100%;
@@ -22,6 +238,7 @@
 }
 
 
+
 /********************************************************************
  *  4. バナー（カルーセル） 50vw
  ********************************************************************/
@@ -35,7 +252,7 @@
 .carousel {
   display: flex;
   width: 200%;
-  animation: slide 30s linear infinite;
+  animation: slide 30s linear infinite; /* 速度調整 */
 }
 
 .banner-track {
@@ -55,10 +272,14 @@
   border-radius: 12px;
 }
 
+/********************************************************************
+ *  アニメーション
+ ********************************************************************/
 @keyframes slide {
   from { transform: translateX(0); }
   to   { transform: translateX(-100%); }
 }
+
 
 
 /********************************************************************
@@ -117,9 +338,11 @@
   color: #ffd83a;
   font-weight: 900;
 }
+.price-tax {
+  font-size: 0.8em;
+}
 
-.price-tax { font-size: 0.8em; }
-
+/* レスポンシブ */
 @media (max-width: 1200px) {
   .item-card { width: calc(50% - 2rem); }
 }
@@ -127,6 +350,7 @@
 @media (max-width: 768px) {
   .item-card { width: 100%; }
 }
+
 
 
 /********************************************************************
@@ -137,7 +361,9 @@
   margin-bottom: 1rem;
 }
 
-.breadcrumb a { color: white; }
+.breadcrumb a {
+  color: white;
+}
 
 .product-page {
   display: flex;
@@ -152,7 +378,9 @@
   display: block;
 }
 
-.product-info { flex: 1; }
+.product-info {
+  flex: 1;
+}
 
 .product-title {
   font-size: 2rem;
@@ -190,7 +418,10 @@
   display: block;
 }
 
-.add-cart-btn p { font-weight: bold; }
+.add-cart-btn p {
+  font-weight: bold;
+}
+
 
 
 /********************************************************************
@@ -222,14 +453,18 @@
   object-fit: cover;
 }
 
-.cart-info { flex: 1; }
+.cart-info {
+  flex: 1;
+}
 
+/* --- 価格（ライト背景時は #990e0e に切り替え可） --- */
 .cart-price {
   color: #ffd83a;
   font-size: 1.2rem;
   margin-bottom: 0.5rem;
 }
 
+/* ---- quantity + 更新・削除ボタンを横並び ---- */
 .cart-actions {
   display: flex;
   align-items: center;
@@ -237,14 +472,16 @@
   margin: 0.5rem 0 1rem 0;
 }
 
+/* 数量フォームも横並び */
 .cart-quantity-form {
   display: flex;
   align-items: center;
   gap: 0.4rem;
 }
 
+/* ---- 統一ボタンスタイル ---- */
 .cart-btn {
-  background: #ffd83a;
+  background: #ffd83a;     /* 統一の黄色 */
   color: #333;
   border: none;
   padding: 0.4rem 0.8rem;
@@ -253,24 +490,30 @@
   font-size: 0.9rem;
 }
 
+/* 削除ボタン（強調赤） */
 .cart-btn.delete {
   background: #d9534f;
   color: white;
 }
 
-.cart-btn:hover { filter: brightness(0.9); }
+.cart-btn:hover {
+  filter: brightness(0.9);
+}
 
+/* ---- 小計 ---- */
 .cart-subtotal {
   margin-top: 0.3rem;
   font-weight: bold;
 }
 
+/* ---- 合計 ---- */
 .cart-total {
   margin-top: 2rem;
   text-align: center;
   font-size: 1.3rem;
 }
 
+/* ---- 決済・ログインボタン ---- */
 .checkout-btn,
 .login-btn {
   display: inline-block;
@@ -281,6 +524,7 @@
   border-radius: 6px;
   cursor: pointer;
 }
+
 
 
 /********************************************************************
@@ -317,6 +561,7 @@
 }
 
 
+
 /********************************************************************
  *  9. ORDER COMPLETE（購入完了）
  ********************************************************************/
@@ -340,6 +585,7 @@
   color: #333;
   border-radius: 8px;
 }
+
 
 
 /********************************************************************
@@ -379,6 +625,7 @@
   background: rgba(255,100,100,0.2);
   padding: 0.5rem 1rem;
 }
+
 
 
 /********************************************************************
@@ -436,4 +683,77 @@
   padding: 0.6rem 1.2rem;
   border-radius: 6px;
   color: white;
+}
+
+
+
+/* ============================
+   FOOTER
+============================ */
+.footer {
+  background-color: #213e66;
+  padding: 2rem 3rem;
+  display: flex;
+  font-size: 0.8rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+  color: #fff;
+  margin-top: 4rem;
+}
+
+.footer-col {
+  flex: 1;
+  min-width: 200px;
+  margin-bottom: 1.5rem;
+}
+
+.footer-col h4 {
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+
+.footer-col ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+.footer-col a {
+  color: #ddd;
+  text-decoration: none;
+  display: block;
+  padding: 3px 0;
+}
+
+.footer-col a:hover {
+  color: #ffd83a;
+}
+
+.sns-icons {
+  display: flex;
+  gap: 0.8rem;
+  font-size: 1.8rem;
+}
+
+.sns-icons a {
+  color: #fff;
+  transition: 0.2s;
+}
+
+.sns-icons a:hover {
+  color: #ffd83a;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .footer {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .footer-col {
+    margin-bottom: 2rem;
+  }
 }

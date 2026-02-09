@@ -1,40 +1,145 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const btn = document.getElementById("gachaBtn");
-  const video = document.getElementById("gachaVideo");
-  const result = document.getElementById("result");
+    const startBtn = document.getElementById("gachaStart");
+    const coin = document.querySelector(".coin");
 
-  if (!btn || !video || !result) {
-    console.error("[gacha] elements not found", { btn, video, result });
-    return;
-  }
+    const modal = document.getElementById("gachaModal");
+    const capsuleImg = document.getElementById("capsuleImg");
+    const resultText = document.getElementById("resultText");
+    const closeModal = document.getElementById("closeModal");
+    const backdrop = modal?.querySelector(".modal__backdrop");
 
-  const drawUrl = btn.dataset.drawUrl || "/draw";
-  console.log("[gacha] ready. drawUrl =", drawUrl);
+    // HTMLのdata属性から画像のパスを取得
+    const assetsEl = document.getElementById("gacha-assets");
+    const capsuleGold = assetsEl?.dataset.capsuleGold; // 10%
+    const capsuleBlue = assetsEl?.dataset.capsuleBlue; // 5%
+    const capsuleRed = assetsEl?.dataset.capsuleRed;   // ハズレ
 
-  btn.addEventListener("click", () => {
-    console.log("[gacha] click");
-    result.textContent = "";
+    const items = ["10%引き券", "5%引き券", "ハズレ"];
+    const weights = [0.1, 0.2, 0.7]; // 当選確率の設定
 
-    video.style.display = "block";
-    video.currentTime = 0;
+    let spinning = false;
 
-    const p = video.play();
-    if (p && typeof p.catch === "function") {
-      p.catch((err) => console.error("[gacha] video.play() failed:", err));
+    // ---------- ヘルパー関数 ----------
+
+    // 重み付き抽選ロジック
+    function pickWeighted() {
+        const r = Math.random();
+        let sum = 0;
+        for (let i = 0; i < items.length; i++) {
+            sum += weights[i];
+            if (r < sum) return items[i];
+        }
+        return items[items.length - 1];
     }
-  });
 
-  video.addEventListener("ended", async () => {
-    console.log("[gacha] video ended -> fetch");
-    try {
-      const res = await fetch(drawUrl, { method: "GET" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-      const data = await res.json();
-      result.textContent = "報酬：" + data.reward;
-    } catch (err) {
-      console.error("[gacha] fetch failed:", err);
-      result.textContent = "通信エラーが発生しました";
+    // 結果に応じた画像と文字色を返す
+    function uiByResult(result) {
+        if (result === "10%引き券") {
+            return { src: capsuleGold, color: "#D4AF37" }; // 金色系
+        }
+        if (result === "5%引き券") {
+            return { src: capsuleBlue, color: "#2F6FED" }; // 青色系
+        }
+        return { src: capsuleRed, color: "#E74C3C" };   // 赤色系
     }
-  });
+
+    // 指定時間待機するプロミス
+    function wait(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    // アニメーション終了を待機するプロミス
+    function waitAnimationEnd(el) {
+        return new Promise((resolve) => {
+            const onEnd = () => {
+                el.removeEventListener("animationend", onEnd);
+                resolve();
+            };
+            el.addEventListener("animationend", onEnd);
+        });
+    }
+
+    // 画像のプリロード
+    [capsuleGold, capsuleBlue, capsuleRed].filter(Boolean).forEach((src) => {
+        const img = new Image();
+        img.src = src;
+    });
+
+    // モーダルを表示（画像ロード完了後にアニメーションを開始するのがコツ）
+    function openModal(result) {
+        const { src, color } = uiByResult(result);
+
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+
+        resultText.textContent = `結果：${result}`;
+        resultText.style.color = color;
+
+        // アニメーション状態をリセット（連続で引いた際の再発火用）
+        capsuleImg.classList.remove("is-pop");
+        capsuleImg.style.opacity = "0";
+        capsuleImg.style.transform = "scale(0.2)";
+
+        // 画像の読み込みが完了してからアニメーションを開始
+        capsuleImg.onload = () => {
+            void capsuleImg.offsetWidth; // 強制リフロー（再描画）
+            capsuleImg.classList.add("is-pop");
+        };
+
+        capsuleImg.src = src || "";
+    }
+
+    // モーダルを閉じる
+    function close() {
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+    }
+
+    // ---------- イベントリスナー ----------
+    startBtn?.addEventListener("click", async () => {
+        if (spinning) return;
+
+        // 🔽 まずサーバーで回数チェック＆消費
+        const res = await fetch("/gacha/use", { method: "POST" });
+        const data = await res.json();
+
+        if (!data.ok) {
+            alert(data.message);
+            return;
+        }
+
+        spinning = true;
+        startBtn.disabled = true;
+
+        // 🔽 ここで初めて結果を決める
+        const result = pickWeighted();
+
+        // コイン投入アニメーション
+        if (coin) {
+            coin.classList.remove("is-animating");
+            void coin.offsetWidth;
+            coin.classList.add("is-animating");
+            await waitAnimationEnd(coin);
+        } else {
+            await wait(500);
+        }
+
+        // クーポン送信
+        if (result === "10%引き券" || result === "5%引き券") {
+            fetch("/apply_discount", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ coupon: result }),
+            }).catch(() => {});
+        }
+
+        await wait(1000);
+        openModal(result);
+
+        spinning = false;
+        startBtn.disabled = false;
+    });
+
+    closeModal?.addEventListener("click", close);
+    backdrop?.addEventListener("click", close);
 });

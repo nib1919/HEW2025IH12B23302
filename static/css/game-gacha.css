@@ -1,41 +1,189 @@
-.gacha-wrapper {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  padding: 2rem 0;
+.game-wrapper {
+  margin: 2rem auto;
+}
+.gacha-stage {
   position: relative;
-  z-index: 5;
+  max-width: 360px;
+  margin: 1rem auto;
 }
 
-#gacha-canvas {
-  background: radial-gradient(circle, #fdf6e3, #e0cda9);
-  border-radius: 12px;
-  position: relative;
-  z-index: 10;
-
-  box-shadow: 0 0 20px rgba(0,0,0,0.15);
-}
-
-@media (max-width: 768px) {
-  #gacha-canvas {
-    width: 360px;
-    height: 540px;
+/* 画面が狭い場合は可読性優先で拡大 */
+@media (max-width: 900px) {
+  .gacha-stage {
+    width: min(70vw, 520px);
   }
 }
+
+/* マシン本体 */
+.machine {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* コイン */
+.coin {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: 56px;
+  height: auto;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+}
+
+/* コインアニメ */
+.coin.is-animating {
+  animation: coinDrop 900ms ease-in-out forwards;
+}
+
+@keyframes coinDrop {
+  0%   { opacity: 0; transform: translate(-50%, -40px); }
+  15%  { opacity: 1; }
+  70%  { opacity: 1; transform: translate(-50%, 120px); }
+  100% { opacity: 0; transform: translate(-50%, 160px); }
+}
+
+/* ボタン（アクセント色に統一） */
 .gacha-button {
-  margin-top: 1rem;
-  padding: 12px 32px;
-  font-size: 20px;
-  font-weight: bold;
-  border: none;
-  border-radius: 10px;
+  display: block;          /* ← inline-flex から変更 */
+  margin: 16px auto 0;     /* ← 左右 auto で中央寄せ */
+  padding: 12px 28px;
+
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 12px;
+
+  background: var(--accent);
+  color: #3a2a16;
+
   cursor: pointer;
-  background: gold;
-  box-shadow: 0 4px 0 #b8860b;
-  transition: 0.2s;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+}
+
+.gacha-button:hover {
+  filter: brightness(1.02);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
 }
 
 .gacha-button:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 #b8860b;
+  transform: translateY(1px);
+}
+
+/* モーダル */
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  z-index: 999;
+}
+
+.modal.is-open {
+  display: block;
+}
+
+/* 背景暗転 */
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(25, 16, 10, 0.62);
+  backdrop-filter: blur(2px);
+}
+
+/* パネル：main-color（白）に準拠 */
+.modal__panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(420px, 92vw);
+  max-height: 86vh;
+  transform: translate(-50%, -50%);
+
+  background: var(--main-color);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 18px;
+  padding: 22px;
+
+  text-align: center;
+  overflow: hidden;
+
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+
+/* カプセル画像 */
+.capsule-img {
+  display: block;
+  width: min(220px, 60vw);
+  max-width: 100%;
+  height: auto;
+  max-height: 40vh;
+  object-fit: contain;
+  margin: 0 auto 10px;
+
+  transform: scale(0.2);
+  opacity: 0;
+  will-change: transform, opacity;
+
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.22));
+}
+
+/* ポップ */
+.capsule-img.is-pop {
+  animation: popIn 320ms cubic-bezier(.2, .9, .2, 1.2) forwards;
+}
+
+@keyframes popIn {
+  0%   { transform: scale(0.2); opacity: 0; }
+  80%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 結果テキスト */
+.result-text {
+  font-size: 16px;
+  margin: 10px 0 16px;
+  font-weight: 800;
+  color: #2b1d12;
+}
+
+/* 閉じるボタン：アクセントを“控えめに”使う */
+.modal__close {
+  padding: 10px 22px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 12px;
+  cursor: pointer;
+
+  background: rgba(255, 216, 58, 0.22); /* var(--accent) の淡色版 */
+  color: #2b1d12;
+  font-weight: 800;
+
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+  transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease;
+}
+
+.modal__close:hover {
+  filter: brightness(1.03);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+}
+
+.modal__close:active {
+  transform: translateY(1px);
+}
+
+/* モバイル微調整 */
+@media (max-width: 480px) {
+  .modal__panel {
+    padding: 18px;
+    border-radius: 16px;
+  }
+  .capsule-img {
+    width: min(200px, 70vw);
+    max-height: 36vh;
+  }
 }

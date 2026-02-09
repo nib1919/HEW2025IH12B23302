@@ -1,90 +1,90 @@
 <header class="header">
   <nav class="nav">
 
-    <!-- LOGO（クリックでトップへ） -->
-    <a href="{{ url_for('index') }}" class="site-logo">
-      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="logo">
-    </a>
+    <!-- Left: logo + hamburger + search -->
+    <div class="nav-left">
+      <a href="{{ url_for('index') }}" class="site-logo">
+        <img src="{{ url_for('static', filename='img/logo.webp') }}" alt="logo">
+      </a>
 
-    <div class="menu-wrapper">
-      <!-- Hamburger -->
-      <button class="hamburger" aria-label="メニュー" id="menuBtn">
-        <img src="{{ url_for('static', filename='img/icons-hamb.png') }}" alt="menu">
-      </button>
+      <div class="menu-wrapper">
+        <button class="hamburger" aria-label="メニュー" id="menuBtn" type="button">
+          <img src="{{ url_for('static', filename='img/icons-hamb.png') }}" alt="menu">
+        </button>
 
-      <div class="dropdown-menu" id="dropdownMenu">
-        <ul>
-          <li>
-            <a href="{{ url_for('cart') }}">
-              <img src="{{ url_for('static', filename='img/icons-cart-w.png') }}">
-              買い物かご
-            </a>
-          </li>
+        <div class="dropdown-menu" id="dropdownMenu">
+          <ul>
+            <li>
+              <a href="{{ url_for('cart') }}">
+                <img src="{{ url_for('static', filename='img/icons-cart-w.png') }}">
+                買い物かご
+              </a>
+            </li>
 
-          <li class="wip">
-            <img src="{{ url_for('static', filename='img/icons-history.png') }}">
-            購入履歴
-          </li>
+            <li class="wip">
+              <img src="{{ url_for('static', filename='img/icons-history.png') }}">
+              購入履歴
+            </li>
 
-          <li>
-            <a href="{{ url_for('janken') }}">
-              <img src="{{ url_for('static', filename='img/icons-game.png') }}">
-              じゃんけん
-            </a>
-          </li>
+            <li>
+              <a href="{{ url_for('game') }}">
+                <img src="{{ url_for('static', filename='img/icons-game.png') }}">
+                ミニゲーム
+              </a>
+            </li>
 
-          <li>
-            <a href="{{ url_for('gacha') }}">
-              <img src="{{ url_for('static', filename='img/icons-game.png') }}">
-              ガチャ
-            </a>
-          </li>
+            <li class="wip">
+              <img src="{{ url_for('static', filename='img/icons-info.png') }}">
+              お知らせ
+            </li>
 
-          <li class="wip">
-            <img src="{{ url_for('static', filename='img/icons-info.png') }}">
-            お知らせ
-          </li>
-
-          <li class="wip">
-            <img src="{{ url_for('static', filename='img/icons-fav.png') }}">
-            お気に入り
-          </li>
-        </ul>
+            <li class="wip">
+              <img src="{{ url_for('static', filename='img/icons-fav.png') }}">
+              お気に入り
+            </li>
+          </ul>
+        </div>
       </div>
-    </div> <!-- end .menu-wrapper -->
 
-    <!-- Search Bar -->
-    <form class="search-bar" action="{{ url_for('index') }}" method="get">
-      <input type="text" name="q" placeholder="商品を検索">
-      <button class="search-btn">
-        <img src="{{ url_for('static', filename='img/icons-search.png') }}" alt="">
-      </button>
-      <div id="productList"></div>
-    </form>
+      <!-- Search Bar (moved here) -->
+      <form class="search-bar" action="{{ url_for('index') }}" method="get">
+        <input
+          type="text"
+          name="q"
+          placeholder="商品を検索"
+          value="{{ q or '' }}"
+        >
+        <button class="search-btn" type="submit">
+          <img src="{{ url_for('static', filename='img/icons-search.png') }}" alt="検索">
+        </button>
+      </form>
+    </div>
 
-    <!-- Right-side nav links -->
-    <ul class="nav-links">
-      <li>
-        <a href="{{ url_for('register') }}">
-          <div class="icon"><img src="{{ url_for('static', filename='img/icons-signin.png') }}"></div>
-          <p>新規登録</p>
-        </a>
-      </li>
+    <!-- Right: unchanged -->
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li>
+          <a href="{{ url_for('register') }}">
+            <div class="icon"><img src="{{ url_for('static', filename='img/icons-signin.png') }}"></div>
+            <p>新規登録</p>
+          </a>
+        </li>
 
-      <li>
-        <a href="{{ url_for('login') }}">
-          <div class="icon"><img src="{{ url_for('static', filename='img/icons-login.png') }}"></div>
-          <p>会員登録</p>
-        </a>
-      </li>
+        <li>
+          <a href="{{ url_for('login') }}">
+            <div class="icon"><img src="{{ url_for('static', filename='img/icons-login.png') }}"></div>
+            <p>会員登録</p>
+          </a>
+        </li>
 
-      <li>
-        <a href="{{ url_for('cart') }}">
-          <div class="icon"><img src="{{ url_for('static', filename='img/icons-cart.png') }}"></div>
-          <p>買い物かご</p>
-        </a>
-      </li>
-    </ul>
+        <li>
+          <a href="{{ url_for('cart') }}">
+            <div class="icon"><img src="{{ url_for('static', filename='img/icons-cart.png') }}"></div>
+            <p>買い物かご</p>
+          </a>
+        </li>
+      </ul>
+    </div>
 
   </nav>
 </header>
