@@ -1,0 +1,60 @@
+{% extends "layout/base.html" %}
+
+{% block title %}マイページ | デジタル昭和横丁{% endblock %}
+
+{% block content %}
+<section class="mypage-section">
+  <div class="mypage-container">
+    <h1 class="mypage-title">マイページ</h1>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+      <div class="flash-messages">
+        {% for message in messages %}
+          <p>{{ message }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="mypage-grid">
+      <article class="mypage-card profile-card">
+        <div class="mypage-avatar-wrap">
+          <img
+            class="mypage-avatar"
+            src="{{ url_for('static', filename='img/' ~ (user['user_icon'] or 'icons-login.png')) }}"
+            alt="選択中アイコン"
+          >
+        </div>
+        <h2>{{ user['name'] }}さん</h2>
+        <p>会員ID: {{ user['userID'] }}</p>
+        <p>メール: {{ user['email'] }}</p>
+        <p>電話番号: {{ user['phone'] }}</p>
+        <p>登録日: {{ user['created_at'] }}</p>
+        <p>注文回数: {{ order_count }} 回</p>
+      </article>
+
+      <article class="mypage-card icon-card">
+        <h2>アイコンを選ぶ</h2>
+        <form method="post" class="icon-form">
+          <div class="icon-choice-grid">
+            {% for icon in icon_choices %}
+            <label class="icon-choice">
+              <input
+                type="radio"
+                name="user_icon"
+                value="{{ icon }}"
+                {% if user['user_icon'] == icon %}checked{% endif %}
+              >
+              <img src="{{ url_for('static', filename='img/' ~ icon) }}" alt="{{ icon }}">
+            </label>
+            {% endfor %}
+          </div>
+
+          <button type="submit" class="auth-btn">このアイコンにする</button>
+        </form>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

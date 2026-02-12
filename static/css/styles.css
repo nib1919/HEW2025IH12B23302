@@ -1279,3 +1279,187 @@ main h1 {
     grid-template-columns: 1fr;
   }
 }
+
+
+
+/********************************************************************
+ * 14. MY PAGE
+ ********************************************************************/
+.mypage-section {
+  padding: 2.5rem 1rem 3.5rem;
+}
+
+.mypage-container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.mypage-title {
+  text-align: center;
+}
+
+.mypage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 1.5rem;
+}
+
+.mypage-card {
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  padding: 1.2rem;
+}
+
+.profile-card {
+  text-align: center;
+}
+
+.mypage-avatar-wrap {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mypage-avatar {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.icon-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(80px, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0 1.2rem;
+}
+
+.icon-choice {
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.icon-choice input {
+  display: none;
+}
+
+.icon-choice img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.icon-choice:has(input:checked) {
+  border-color: #ffd83a;
+  box-shadow: 0 0 0 2px rgba(255, 216, 58, 0.25);
+}
+
+@media (max-width: 768px) {
+  .mypage-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================
+   ADMIN STOCK TABLE
+========================= */
+
+.admin-subtitle {
+  margin: 0 0 1rem 0;
+  font-size: 1.2rem;
+  color: var(--main); /* 你的红色：#bb1616（如果你在:root里命名为--main） */
+  letter-spacing: 0.02em;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 2px solid rgba(255,255,255,0.14);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px; /* 避免窄屏挤爆 */
+  background: rgba(0,0,0,0.12);
+}
+
+.admin-table thead th {
+  text-align: left;
+  padding: 0.9rem 0.9rem;
+  background: rgba(255,255,255,0.10);
+  color: #fff;
+  font-weight: 900;
+  position: sticky;
+  top: 0;
+}
+
+.admin-table tbody td {
+  padding: 0.85rem 0.9rem;
+  border-top: 1px solid rgba(255,255,255,0.10);
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+.cell-name {
+  font-weight: 800;
+}
+
+/* Column sizing */
+.col-id { width: 70px; }
+.col-price { width: 130px; }
+.col-stock { width: 180px; }
+.col-action { width: 110px; }
+
+/* small input */
+.form-control--small {
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+}
+
+/* stock form inline */
+.stock-form {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* button sizes */
+.btn-sm {
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  font-weight: 900;
+}
+
+/* danger button (warning) */
+.btn-danger {
+  background: var(--main); /* #bb1616 */
+  color: #fff;
+}
+
+.btn-danger:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.admin-note {
+  margin: 1rem 0 0 0;
+  font-size: 0.9rem;
+  opacity: 0.92;
+}

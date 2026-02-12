@@ -137,19 +137,6 @@ def init_db():
 
     # order_items テーブル（注文商品）
     conn.execute("""
-    CREATE TABLE IF NOT EXISTS order_items (
-        orderItemID INTEGER PRIMARY KEY AUTOINCREMENT,
-        orderID INTEGER NOT NULL,
-        pID INTEGER NOT NULL,
-        quantity INTEGER NOT NULL,
-        price INTEGER NOT NULL,
-        FOREIGN KEY (orderID) REFERENCES orders(orderID),
-        FOREIGN KEY (pID) REFERENCES products(pID)
-    )
-    """)
-
-    # order_items テーブル（注文商品）
-    conn.execute("""
     CREATE TABLE IF NOT EXISTS users (
         userID INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -161,6 +148,27 @@ def init_db():
     """)
 
     conn.commit()
+    
+    # 既存DB向けのカラム追加（マイページ用）
+    user_columns = {
+        row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()
+    }
+    if "user_icon" not in user_columns:
+        conn.execute(
+            "ALTER TABLE users ADD COLUMN user_icon TEXT DEFAULT 'icons-login.png'"
+        )
+
+    # if "gacha_count" not in user_columns:
+    #     conn.execute("ALTER TABLE users ADD COLUMN gacha_count INTEGER DEFAULT 0")
+        
+    #     product_columns = {
+    #     row["name"] for row in conn.execute("PRAGMA table_info(products)").fetchall()
+    # }
+    # if "stock" not in product_columns:
+    #     conn.execute("ALTER TABLE products ADD COLUMN stock INTEGER DEFAULT 0")
+
+    conn.commit()
+
     conn.close()
 
 
@@ -299,8 +307,6 @@ def draw():
 
     return jsonify({"reward": reward})
 
-from flask import session, request, jsonify
-
 @app.route("/apply_discount", methods=["POST"])
 def apply_discount():
     data = request.get_json()
@@ -366,6 +372,7 @@ def login():
         if user and check_password_hash(user["password"], password):
             session["user_id"] = user["userID"]
             session["user_name"] = user["name"]
+            session["user_icon"] = user["user_icon"] or "icons-login.png"
             flash(f"{user['name']}さん、ログインしました。")
             return redirect(url_for("index"))
 
@@ -521,28 +528,83 @@ def checkout():
 #  配送について / 返金について / お問い合わせ
 #  ※URLが /templates/pages/... になっていたので、普通のルートに修正
 # ---------------------------------------------------------
-@app.route("/about_delivery")
+@app.route("/information/about_delivery")
 def about_delivery():
-    return render_template("pages/about_delivery.html")
+    return render_template("pages/information/about_delivery.html")
 
-
-@app.route("/refund")
+@app.route("/information/refund")
 def refund():
-    return render_template("pages/refund.html")
+    return render_template("pages/information/refund.html")
 
-
-@app.route("/info")
+@app.route("/information/info")
 def info():
-    return render_template("pages/info.html")
+    return render_template("pages/information/info.html")
 
-@app.route("/privacy_policy")
+@app.route("/information/privacy_policy")
 def privacy_policy():
-    return render_template("pages/privacy_policy.html")
+    return render_template("pages/information/privacy_policy.html")
 
-@app.route("/terms_of_service")
+@app.route("/information/terms_of_service")
 def terms_of_service():
-    return render_template("pages/terms_of_service.html")
+    return render_template("pages/information/terms_of_service.html")
 
+@app.route("/information/site_overview")
+def site_overview():
+    return render_template("pages/information/site_overview.html")
+
+
+# ---------------------------------------------------------
+#  マイページ
+# ---------------------------------------------------------
+@app.route("/mypage", methods=["GET", "POST"])
+def mypage():
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("ログインが必要です。")
+        return redirect(url_for("login"))
+
+    icon_choices = [
+        "icons-login.png",
+        "icons-signin.png",
+        "icons-cart.png",
+        "icons-game.png",
+        "icons-info.png",
+        "icons-fav.png",
+    ]
+
+    conn = get_db()
+
+    if request.method == "POST":
+        selected_icon = request.form.get("user_icon")
+        if selected_icon not in icon_choices:
+            flash("アイコンを選択してください。")
+            conn.close()
+            return redirect(url_for("mypage"))
+
+        conn.execute(
+            "UPDATE users SET user_icon = ? WHERE userID = ?",
+            (selected_icon, user_id)
+        )
+        conn.commit()
+        session["user_icon"] = selected_icon
+        flash("アイコンを更新しました。")
+
+    user = conn.execute(
+        "SELECT userID, name, phone, email, created_at, user_icon FROM users WHERE userID = ?",
+        (user_id,)
+    ).fetchone()
+    order_count = conn.execute(
+        "SELECT COUNT(*) AS cnt FROM orders WHERE userID = ?",
+        (user_id,)
+    ).fetchone()["cnt"]
+    conn.close()
+
+    return render_template(
+        "pages/mypage.html",
+        user=user,
+        order_count=order_count,
+        icon_choices=icon_choices,
+    )
 
 
 # ---------------------------------------------------------
@@ -822,17 +884,10 @@ def search():
 def game():
     return render_template("pages/game.html")
 
-# じゃんけん（とりあえずページだけ。後で実装）
+# じゃんけん
 @app.route("/janken")
 def janken():
     return render_template("pages/game-janken.html")
-
-# サイト概要
-
-
-@app.route("/site_overview")
-def site_overview():
-    return render_template("pages/site_overview.html")
 
 
 # =========================================================
