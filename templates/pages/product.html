@@ -25,7 +25,7 @@
       <h2 class="product-title">{{ product['pName'] }}</h2>
 
       <p class="product-price">
-        ¥{{ product['price'] }}<span class="price-tax">（税込み）</span></span>
+        ¥{{ product['price']|yen }}<span class="price-tax">（税込み）</span></span>
       </p>
 
       <p class="product-desc">
@@ -38,16 +38,24 @@
       </p>
 
       <!-- カート追加フォーム -->
-      <form action="{{ url_for('add_to_cart', pID=product['pID']) }}" method="post">
-        <label class="quantity-label">
-          数量:
-          <select name="quantity">
-            {% for i in range(1, 201) %}
-            <option value="{{ i }}">{{ i }}</option>
-            {% endfor %}
-          </select>
-        </label>
-
+      {% set stock = product['stock'] if 'stock' in product.keys() and product['stock'] is not none else 50 %}
+      <form action="{{ url_for('add_to_cart', pID=product['pID']) }}" method="post" class="quantity-form">
+        <div class="quantity-label">数量:</div>
+        <div class="quantity-stepper" data-max="{{ stock }}" data-min="1">
+          <button type="button" class="qty-btn" data-step="decrease" aria-label="数量を減らす">-</button>
+          <input
+            type="number"
+            name="quantity"
+            value="1"
+            min="1"
+            max="{{ stock }}"
+            class="quantity-input"
+            inputmode="numeric"
+            {% if stock <= 0 %}disabled{% endif %}
+          >
+          <button type="button" class="qty-btn" data-step="increase" aria-label="数量を増やす">+</button>
+        </div>
+        <p class="quantity-feedback" aria-live="polite"></p>
         <button type="submit" class="add-cart-btn">
           <img src="{{ url_for('static', filename='img/icons-cart-w.png') }}" alt="">
           かごに入れる

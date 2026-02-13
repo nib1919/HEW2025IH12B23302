@@ -113,3 +113,85 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+/* ==========================================================
+   4. 数量ステッパー（在庫上限チェック付き）
+========================================================== */
+document.addEventListener("DOMContentLoaded", () => {
+  const forms = document.querySelectorAll(".quantity-form");
+
+  forms.forEach((form) => {
+    const stepper = form.querySelector(".quantity-stepper");
+    const input = form.querySelector(".quantity-input");
+    const decreaseBtn = form.querySelector("[data-step='decrease']");
+    const increaseBtn = form.querySelector("[data-step='increase']");
+    const submitBtn = form.querySelector("button[type='submit']");
+    const feedback = form.querySelector(".quantity-feedback");
+
+    if (!stepper || !input) return;
+
+    const min = Number(stepper.dataset.min || input.min || 1);
+    const max = Number(stepper.dataset.max || input.max || 9999);
+
+    const setFeedback = (message) => {
+      if (!feedback) return;
+      feedback.textContent = message;
+    };
+
+    const sync = () => {
+      let value = Number(input.value);
+      if (!Number.isFinite(value)) value = min;
+
+      if (max < min) {
+        input.value = 0;
+        input.disabled = true;
+        if (decreaseBtn) decreaseBtn.disabled = true;
+        if (increaseBtn) increaseBtn.disabled = true;
+        if (submitBtn) submitBtn.disabled = true;
+        setFeedback("在庫切れです。");
+        return;
+      }
+
+      if (value < min) value = min;
+      if (value > max) value = max;
+      input.value = value;
+
+      if (decreaseBtn) decreaseBtn.disabled = value <= min;
+      if (increaseBtn) increaseBtn.disabled = value >= max;
+      if (submitBtn) submitBtn.disabled = false;
+      setFeedback("");
+    };
+
+    if (decreaseBtn) {
+      decreaseBtn.addEventListener("click", () => {
+        const current = Number(input.value) || min;
+        input.value = Math.max(min, current - 1);
+        sync();
+      });
+    }
+
+    if (increaseBtn) {
+      increaseBtn.addEventListener("click", () => {
+        const current = Number(input.value) || min;
+        input.value = Math.min(max, current + 1);
+        sync();
+      });
+    }
+
+    input.addEventListener("input", () => {
+      const current = Number(input.value);
+      if (!Number.isFinite(current)) {
+        if (submitBtn) submitBtn.disabled = true;
+        setFeedback("数量を入力してください。");
+        return;
+      }
+      if (current > max) {
+        input.value = max;
+        setFeedback(`在庫は最大 ${max} 個です。`);
+      }
+      sync();
+    });
+
+    input.addEventListener("blur", sync);
+    sync();
+  });
+});

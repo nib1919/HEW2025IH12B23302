@@ -26,6 +26,23 @@
     </div>
 </div>
 
+<div id="gachaConfirmModal" class="modal" aria-hidden="true">
+    <div class="modal__backdrop"></div>
+    <div class="modal__panel" role="dialog" aria-modal="true">
+        <p id="gachaConfirmText" class="result-text">わくわく券を一枚消費して遊びますか？</p>
+        <button id="gachaConfirmOk" class="modal__close">はい</button>
+        <button id="gachaConfirmCancel" class="modal__close">キャンセル</button>
+    </div>
+</div>
+
+<div id="gachaNoticeModal" class="modal" aria-hidden="true">
+    <div class="modal__backdrop"></div>
+    <div class="modal__panel" role="dialog" aria-modal="true">
+        <p id="gachaNoticeText" class="result-text"></p>
+        <button id="gachaNoticeOk" class="modal__close">オッケー</button>
+    </div>
+</div>
+
 <div id="gacha-assets" data-capsule-gold="{{ url_for('static', filename='img/game-gacha/gold.webp') }}"
     data-capsule-blue="{{ url_for('static', filename='img/game-gacha/blue.webp') }}"
     data-capsule-red="{{ url_for('static', filename='img/game-gacha/red.webp') }}"></div>

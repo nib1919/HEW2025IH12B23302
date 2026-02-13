@@ -25,6 +25,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const computerHandEl = document.getElementById("computer-hand");
     const resultMessageEl = document.getElementById("result-message");
     const playAgainBtn = document.getElementById("play-again-btn");
+    const roundRestartWrap = document.getElementById("janken-restart");
+    const roundRestartBtn = document.getElementById("round-restart-btn");
+    const confirmModal = document.getElementById("jankenConfirmModal");
+    const confirmBackdrop = confirmModal?.querySelector(".modal__backdrop");
+    const confirmOkBtn = document.getElementById("jankenConfirmOk");
+    const confirmCancelBtn = document.getElementById("jankenConfirmCancel");
+    const noticeModal = document.getElementById("jankenNoticeModal");
+    const noticeBackdrop = noticeModal?.querySelector(".modal__backdrop");
+    const noticeText = document.getElementById("jankenNoticeText");
+    const noticeOkBtn = document.getElementById("jankenNoticeOk");
 
     // =========================
     // サウンド
@@ -58,6 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     playAgainBtn.addEventListener("click", resetGame);
+    roundRestartBtn?.addEventListener("click", resetGame);
 
     // =========================
     // メイン処理
@@ -67,13 +78,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // 🔽 1回戦目開始時のみ gacha を消費
         if (!gameState.setStarted) {
+            const confirmed = await confirmConsumeTicket();
+            if (!confirmed) return;
+
             const res = await fetch("/gacha/use", { method: "POST" });
             const data = await res.json();
 
             if (!data.ok) {
-                alert(data.message);
+                showNotice(data.message || "わくわく券がありません");
                 return;
             }
+            decrementHeaderGachaCount();
 
             gameState.setStarted = true;
             gameState.round = 1;
@@ -189,6 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         resultMessageEl.textContent = finalMessage;
         gameStatusEl.textContent = finalMessage;
+        roundRestartWrap.style.display = "block";
     }
 
     // =========================
@@ -206,6 +222,7 @@ document.addEventListener("DOMContentLoaded", () => {
         gameStatusEl.textContent = "コンピューターに勝ってポイントを獲得しよう！";
 
         jankenResultEl.style.display = "none";
+        roundRestartWrap.style.display = "none";
         disableButtons(false);
     }
 
@@ -214,6 +231,57 @@ document.addEventListener("DOMContentLoaded", () => {
     // =========================
     function disableButtons(flag) {
         choiceButtons.forEach(btn => btn.disabled = flag);
+    }
+
+    function openSimpleModal(targetModal) {
+        targetModal?.classList.add("is-open");
+        targetModal?.setAttribute("aria-hidden", "false");
+    }
+
+    function closeSimpleModal(targetModal) {
+        targetModal?.classList.remove("is-open");
+        targetModal?.setAttribute("aria-hidden", "true");
+    }
+
+    function confirmConsumeTicket() {
+        return new Promise((resolve) => {
+            openSimpleModal(confirmModal);
+
+            const cleanup = () => {
+                confirmOkBtn?.removeEventListener("click", onOk);
+                confirmCancelBtn?.removeEventListener("click", onCancel);
+                confirmBackdrop?.removeEventListener("click", onCancel);
+                closeSimpleModal(confirmModal);
+            };
+
+            const onOk = () => {
+                cleanup();
+                resolve(true);
+            };
+
+            const onCancel = () => {
+                cleanup();
+                resolve(false);
+            };
+
+            confirmOkBtn?.addEventListener("click", onOk);
+            confirmCancelBtn?.addEventListener("click", onCancel);
+            confirmBackdrop?.addEventListener("click", onCancel);
+        });
+    }
+
+    function showNotice(message) {
+        noticeText.textContent = message;
+        openSimpleModal(noticeModal);
+    }
+
+    function decrementHeaderGachaCount() {
+        const countEl = document.getElementById("headerGachaCount");
+        if (!countEl) return;
+        const current = Number.parseInt(countEl.dataset.count || countEl.textContent || "0", 10);
+        const next = Math.max(0, Number.isNaN(current) ? 0 : current - 1);
+        countEl.dataset.count = String(next);
+        countEl.textContent = String(next);
     }
 
     // =========================
@@ -229,4 +297,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (result === "lose") sfxLose.play().catch(() => {});
         if (result === "draw") sfxDraw.play().catch(() => {});
     }
+
+    noticeOkBtn?.addEventListener("click", () => closeSimpleModal(noticeModal));
+    noticeBackdrop?.addEventListener("click", () => closeSimpleModal(noticeModal));
 });

@@ -3,18 +3,10 @@
 {% block title %}ホーム | デジタル昭和横丁{% endblock %}
 
 {% block content %}
-{% if gacha_count is not none %}
-<section class="gacha-status">
-    <p class="gacha-remaining">
-        🎁 わくわく券：<strong>{{ gacha_count }}</strong> 枚
-    </p>
-</section>
-{% endif %}
-
 <div id="productList"></div>
 
 <section class="main-visual">
-    <img src="{{ url_for('static', filename='img/mv.png') }}" alt="メインビジュアル">
+    <img class="wave-noren" src="{{ url_for('static', filename='img/mv.png') }}" alt="メインビジュアル">
 </section>
 
 <section class="banner-area">
@@ -32,7 +24,7 @@
 </section>
 
 
-<section class="items-area">
+<section class="items-area recommendation-area">
     <h1>今月のおすすめ</h1>
 
     <div class="items-grid">
@@ -42,7 +34,7 @@
                 <img src="{{ url_for('static', filename='img/products/' ~ item['image']) }}" alt="{{ item['pName'] }}">
             </a>
             <p class="item-desc">{{ item['pName'] }}</p>
-            <p class="item-price">¥{{ item['price'] }}<span class="price-tax">（税込み）</span></p>
+            <p class="item-price">¥{{ item['price']|yen }}<span class="price-tax">（税込み）</span></p>
         </div>
         {% endfor %}
     </div>
@@ -59,7 +51,7 @@
                 <img src="{{ url_for('static', filename='img/products/' ~ p['image']) }}" alt="{{ p['pName'] }}">
             </a>
             <p class="item-desc">{{ p['pName'] }}</p>
-            <p class="item-price">¥{{ p['price'] }}<span class="price-tax">（税込み）</span></p>
+            <p class="item-price">¥{{ p['price']|yen }}<span class="price-tax">（税込み）</span></p>
         </div>
         {% endif %}
         {% endfor %}
@@ -68,4 +60,8 @@
 </section>
 
 
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/mv.js') }}"></script>
 {% endblock %}

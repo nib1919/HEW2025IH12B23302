@@ -165,6 +165,7 @@
 
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
   transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease;
+  margin: 6px 6px 0;
 }
 
 .modal__close:hover {

@@ -7,6 +7,7 @@
 
   background: transparent;
   font-family: "Zen Maru Gothic", sans-serif;
+  font-weight: 500;
   overflow-x: hidden;
 }
 
@@ -214,9 +215,8 @@
   position: relative;
   overflow: hidden;
 
-  opacity: 0;
-  transform: translateY(10px) scale(0.98);
-  transition: opacity 220ms ease, transform 220ms ease;
+  opacity: 1;
+  transform: none;
 }
 
 .janken-result.result-show {
@@ -227,6 +227,7 @@
 .result-container {
   display: grid;
   gap: 1rem;
+  justify-items: center;
 }
 
 .result-hands {
@@ -319,6 +320,7 @@
 
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
   transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+  justify-self: center;
 }
 
 .result-btn:hover {
@@ -328,6 +330,13 @@
 }
 .result-btn:active {
   transform: translateY(-1px);
+}
+
+/* restart button above rules */
+.janken-restart {
+  margin-top: 1.1rem;
+  display: flex;
+  justify-content: center;
 }
 
 /* ---------- rules ---------- */

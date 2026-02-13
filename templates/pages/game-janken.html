@@ -70,6 +70,10 @@
             </div>
         </div>
 
+        <div class="janken-restart" id="janken-restart" style="display: none;">
+            <button class="result-btn" id="round-restart-btn">もう一回</button>
+        </div>
+
         <!-- ゲーム説明 -->
         <div class="janken-rules">
             <h3>ゲームルール</h3>
@@ -87,6 +91,23 @@
         <audio id="sfx-win" src="{{ url_for('static', filename='audio/rare.mp3') }}" preload="auto"></audio>
         <audio id="sfx-lose" src="{{ url_for('static', filename='audio/insert.mp3') }}" preload="auto"></audio>
         <audio id="sfx-draw" src="{{ url_for('static', filename='audio/drop.mp3') }}" preload="auto"></audio>
+    </div>
+</div>
+
+<div id="jankenConfirmModal" class="modal" aria-hidden="true">
+    <div class="modal__backdrop"></div>
+    <div class="modal__panel" role="dialog" aria-modal="true">
+        <p class="result-text">わくわく券を一枚消費して遊びますか？</p>
+        <button id="jankenConfirmOk" class="modal__close">はい</button>
+        <button id="jankenConfirmCancel" class="modal__close">キャンセル</button>
+    </div>
+</div>
+
+<div id="jankenNoticeModal" class="modal" aria-hidden="true">
+    <div class="modal__backdrop"></div>
+    <div class="modal__panel" role="dialog" aria-modal="true">
+        <p id="jankenNoticeText" class="result-text"></p>
+        <button id="jankenNoticeOk" class="modal__close">オッケー</button>
     </div>
 </div>
 {% endblock %}
