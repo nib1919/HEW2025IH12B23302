@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
     async function playRound(playerChoice) {
         if (gameState.isPlaying) return;
 
-        // 🔽 1回戦目開始時のみ gacha を消費
+        // 🔽 1回戦目開始時のみわくわく券を消費
         if (!gameState.setStarted) {
             const confirmed = await confirmConsumeTicket();
             if (!confirmed) return;

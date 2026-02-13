@@ -31,7 +31,7 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ---------- info / scoreboard ---------- */
+/* ---------- 情報 / スコアボード ---------- */
 .janken-info {
   margin-bottom: 1.6rem;
   background: rgba(0, 0, 0, 0.14);
@@ -68,7 +68,7 @@
   padding: 0.45rem 0.75rem;
   border-radius: 12px;
 
-  /* retro frame: red border + yellow inner */
+  /* レトロ枠: 赤い外枠 + 黄色の内側 */
   background: rgba(255, 216, 58, 0.14);
   border: 2px solid rgba(255, 216, 58, 0.55);
   outline: 2px solid rgba(187, 22, 22, 0.75);
@@ -100,7 +100,7 @@
   color: #fff;
   line-height: 1.6;
 
-  /* left accent bar (main color) */
+  /* 左側アクセントバー（メインカラー） */
   position: relative;
 }
 .game-status::before {
@@ -115,7 +115,7 @@
   opacity: 0.95;
 }
 
-/* ---------- choices ---------- */
+/* ---------- 選択肢 ---------- */
 .janken-choices {
   margin: 1.6rem 0 1.4rem;
 }
@@ -125,7 +125,7 @@
   margin: 0 0 0.9rem;
   font-size: 1.2rem;
   font-weight: 900;
-  color: #bb1616; /* headings use main color */
+  color: #bb1616; /* 見出しはメインカラー */
   letter-spacing: 0.02em;
 }
 
@@ -139,7 +139,7 @@
   border: none;
   cursor: pointer;
 
-  /* make it consistent with site buttons */
+  /* サイト全体のボタンと統一 */
   background: #ffd83a;
   color: #333;
   border-radius: 14px;
@@ -188,7 +188,7 @@
 }
 
 .choice-btn.selected {
-  /* selected = main color frame */
+  /* 選択時 = メインカラーの枠 */
   background: #ffd83a;
   outline: 3px solid rgba(187, 22, 22, 0.95);
   outline-offset: -6px;
@@ -204,7 +204,7 @@
   font-size: 0.95rem;
 }
 
-/* ---------- result area ---------- */
+/* ---------- 結果エリア ---------- */
 .janken-result {
   margin-top: 1rem;
   border-radius: 16px;
@@ -272,7 +272,7 @@
   text-shadow: 0 2px 0 rgba(0,0,0,0.18);
 }
 
-/* message styles: keep your JS-added classes */
+/* メッセージ表示: JSで付与するクラスを維持 */
 .result-message {
   text-align: center;
   padding: 0.9rem 1rem;
@@ -301,7 +301,6 @@
   box-shadow: 0 0 0 2px rgba(255,255,255,0.12) inset;
 }
 
-/* play again button -> site normal button */
 .result-btn {
   border: none;
   cursor: pointer;
@@ -332,14 +331,14 @@
   transform: translateY(-1px);
 }
 
-/* restart button above rules */
+/* ルール表示の上に置くリスタートボタン */
 .janken-restart {
   margin-top: 1.1rem;
   display: flex;
   justify-content: center;
 }
 
-/* ---------- rules ---------- */
+/* ---------- ルール ---------- */
 .janken-rules {
   margin-top: 1.6rem;
   border-radius: 16px;
@@ -353,7 +352,7 @@
   margin: 0 0 0.7rem;
   font-size: 1.1rem;
   font-weight: 900;
-  color: #bb1616; /* headings use main color */
+  color: #bb1616; /* 見出しはメインカラー */
 }
 
 .janken-rules ul {
@@ -374,7 +373,7 @@
   border-bottom: none;
 }
 
-/* particles / explosions / flash keep working, only tune colors a bit */
+/* パーティクル / 爆発 / フラッシュは維持し、色味のみ微調整 */
 .particle,
 .explosion {
   box-shadow: 0 0 10px currentColor;
@@ -384,7 +383,7 @@
   background: rgba(255, 255, 255, 0.92);
 }
 
-/* ---------- responsive ---------- */
+/* ---------- レスポンシブ ---------- */
 @media (max-width: 768px) {
   .janken-container { padding: 18px; }
 
@@ -408,6 +407,6 @@
     gap: 0.5rem;
   }
   .score-item:nth-child(2) {
-    display: none; /* hide "vs" row on very small screens */
+    display: none; /* 極小画面では「vs」行を非表示 */
   }
 }

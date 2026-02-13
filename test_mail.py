@@ -4,7 +4,7 @@ import os
 import sys
 from dotenv import load_dotenv
 
-# .env を読み込み
+# .envを読み込み
 load_dotenv()
 
 print("=== Gmail 接続テスト ===\n")
@@ -20,7 +20,7 @@ print(f"ポート: {mail_port}")
 print(f"ユーザー名: {mail_username}")
 print(f"パスワード長: {len(mail_password) if mail_password else 0} 文字\n")
 
-# SMTP 接続テスト
+# SMTP接続テスト
 import smtplib
 import ssl
 

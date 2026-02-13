@@ -14,7 +14,7 @@ from flask import request
 
 
 # =========================================================
-#  Flask アプリ設定
+#  Flaskアプリ設定
 # =========================================================
 app = Flask(__name__)
 app.secret_key = "secret-key"  # セッション用キー（本番では環境変数にする）
@@ -34,7 +34,7 @@ def yen_filter(value):
 
 
 # =========================================================
-#  Flask-Mail 設定（注文確認メール送信用）
+#  Flask-Mail 設定（注文確認メール用）
 #  ※本番運用ではパスワード等は.env/環境変数で管理推奨
 # =========================================================
 app.config["MAIL_SERVER"] = "smtp.gmail.com"
@@ -51,7 +51,7 @@ COUPON_10 = "10%引き券"
 
 
 # =========================================================
-#  SQLite DB 設定
+#  SQLiteデータベース設定
 # =========================================================
 DB_PATH = os.path.join(os.path.dirname(__file__), "ec.db")
 
@@ -63,7 +63,7 @@ app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 
 # ---------------------------------------------------------
-#  DB接続（row_factoryつき）
+#  データベース接続（row factory付き）
 # ---------------------------------------------------------
 def get_db():
     conn = sqlite3.connect(DB_PATH)
@@ -72,7 +72,7 @@ def get_db():
 
 
 # ---------------------------------------------------------
-#  DB初期化（必要なテーブルが無ければ作成）
+#  データベース初期化（必要なテーブルが無ければ作成）
 # ---------------------------------------------------------
 def init_db():
     conn = get_db()
@@ -118,7 +118,7 @@ def init_db():
     )
     """)
 
-    # carts テーブル（カート機能）
+    # carts用テーブル
     conn.execute("""
     CREATE TABLE IF NOT EXISTS carts (
         cartID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -130,7 +130,7 @@ def init_db():
     )
     """)
 
-    # users テーブル（会員情報）
+    # usersテーブル（注文情報）
     conn.execute("""
     CREATE TABLE IF NOT EXISTS users (
         userID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -142,7 +142,7 @@ def init_db():
     )
     """)
 
-    # orders テーブル（注文情報）
+    # ordersテーブル（注文情報）
     conn.execute("""
     CREATE TABLE IF NOT EXISTS orders (
         orderID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -153,7 +153,7 @@ def init_db():
     )
     """)
 
-    # order_items テーブル（注文商品）
+    # order_itemsテーブル（注文情報）
     conn.execute("""
     CREATE TABLE IF NOT EXISTS order_items (
         orderItemID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -188,7 +188,7 @@ def init_db():
     conn.close()
 
 
-# Flask 起動時に DB 初期化
+# アプリ起動時にデータベースを初期化
 init_db()
 
 
@@ -301,7 +301,7 @@ def gacha_use():
 
 
 # ---------------------------------------------------------
-#  ガチャ抽選API（フロントから fetch で呼ぶ）
+#  ガチャ抽選API（フロントから呼び出し）
 # ---------------------------------------------------------
 @app.route("/draw")
 def draw():

@@ -12,18 +12,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!menuBtn || !dropdown) return;
 
-  // 菜单按钮点击
+  // メニューボタンをクリック
   menuBtn.addEventListener("click", (e) => {
-    e.stopPropagation(); // 防止立刻被 document click 关掉
+    e.stopPropagation(); // 外側クリックで即時に閉じないようにする
     dropdown.classList.toggle("is-open");
   });
 
-  // 点击 dropdown 内部，不关闭
+  // ドロップダウン内部クリックでは閉じない
   dropdown.addEventListener("click", (e) => {
     e.stopPropagation();
   });
 
-  // 点击空白处关闭
+  // 画面の空白クリックで閉じる
   document.addEventListener("click", () => {
     dropdown.classList.remove("is-open");
   });

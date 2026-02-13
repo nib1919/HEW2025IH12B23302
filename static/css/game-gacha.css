@@ -96,7 +96,7 @@
   backdrop-filter: blur(2px);
 }
 
-/* パネル：main-color（白）に準拠 */
+/* パネル：メインカラー（白）に準拠 */
 .modal__panel {
   position: absolute;
   left: 50%;
