@@ -328,7 +328,7 @@ def apply_discount():
     data = request.get_json() or {}
     coupon = data.get("coupon")
     if coupon not in (COUPON_5, COUPON_10):
-        return jsonify({"status": "error", "message": "無効なクーポンです。"}), 400
+        return jsonify({"status": "error", "message": "無効な引き券です。"}), 400
 
     conn = get_db()
     if coupon == COUPON_10:
@@ -631,7 +631,7 @@ def checkout():
     coupon_5_count = user_coupon_row["coupon_5_count"] if user_coupon_row else 0
     coupon_10_count = user_coupon_row["coupon_10_count"] if user_coupon_row else 0
 
-    # セッションの選択中クーポンをチェック（2,000円以上のときだけ適用）
+    # セッションの選択中引き券をチェック（2,000円以上のときだけ適用）
     discount = 0
     coupon = session.get("discount_coupon")
     if coupon_available and coupon == COUPON_10 and coupon_10_count > 0:
@@ -664,7 +664,7 @@ def checkout_select_coupon():
 
     selected_coupon = request.form.get("coupon", "")
     if selected_coupon not in ("", COUPON_5, COUPON_10):
-        flash("クーポンの選択が不正です。")
+        flash("引き券の選択が不正です。")
         return redirect(url_for("checkout"))
 
     conn = get_db()
@@ -682,7 +682,7 @@ def checkout_select_coupon():
 
     subtotal = sum(item["quantity"] * item["price"] for item in cart_items)
     if selected_coupon and subtotal < 2000:
-        flash("クーポンは購入金額が2,000円以上のときに使用できます。")
+        flash("引き券は購入金額が2,000円以上のときに使用できます。")
         session.pop("discount_coupon", None)
         return redirect(url_for("checkout"))
 
@@ -859,7 +859,7 @@ def checkout_confirm():
         conn.close()
         return redirect(url_for("cart"))
 
-    # 割引券確認（2,000円以上で所持券がある場合のみ）
+    # 引き券確認（2,000円以上で所持券がある場合のみ）
     discount_coupon = session.get("discount_coupon")
     subtotal = sum(item["quantity"] * item["price"] for item in cart_items)
     total = subtotal
@@ -894,7 +894,7 @@ def checkout_confirm():
         (user_id,)
     )
 
-    # 使ったクーポン選択をクリア
+    # 使った引き券選択をクリア
     session.pop("discount_coupon", None)
 
     # ===== 注文登録 =====

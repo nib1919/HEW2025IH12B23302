@@ -188,7 +188,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let finalMessage = "";
 
         if (gameState.playerWins > gameState.computerWins) {
-            finalMessage = "🎉 あなたの勝利！10％割引券を獲得！";
+            finalMessage = "🎉 あなたの勝利！10％引き券を獲得！";
 
             await fetch("/apply_discount", {
                 method: "POST",

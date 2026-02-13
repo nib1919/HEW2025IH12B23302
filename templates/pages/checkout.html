@@ -46,7 +46,7 @@
             <div class="checkout-total">
                 <p>小計: <strong class="table-price">¥{{ subtotal|yen }}</strong></p>
                 {% if coupon %}
-                <p>割引券: <strong>{{ coupon }}</strong></p>
+                <p>引き券: <strong>{{ coupon }}</strong></p>
                 <p>割引額: <strong class="table-price">¥{{ discount|yen }}</strong></p>
                 <p>割引後合計: <strong class="table-price">¥{{ total|yen }}</strong></p>
                 {% else %}
@@ -56,7 +56,7 @@
 
             <div class="checkout-total">
                 <form action="{{ url_for('checkout_select_coupon') }}" method="post" class="checkout-coupon-form">
-                    <label for="coupon-select"><strong>クーポン利用</strong></label>
+                    <label for="coupon-select"><strong>引き券利用</strong></label>
                     <select id="coupon-select" name="coupon" class="form-control">
                         <option value="" {% if not coupon %}selected{% endif %}>使わない</option>
                         <option value="5%引き券" {% if coupon == "5%引き券" %}selected{% endif %}>
@@ -67,9 +67,9 @@
                         </option>
                     </select>
                     {% if not coupon_available %}
-                    <p class="checkout-coupon-note">クーポンは合計金額2,000円以上で利用できます。</p>
+                    <p class="checkout-coupon-note">引き券は合計金額2,000円以上で利用できます。</p>
                     {% endif %}
-                    <button type="submit" class="checkout-back-btn">クーポンを反映</button>
+                    <button type="submit" class="checkout-back-btn">引き券を反映</button>
                 </form>
             </div>
 

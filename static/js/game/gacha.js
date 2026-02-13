@@ -187,7 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
             await wait(500);
         }
 
-        // クーポン送信
+        // 引き券送信
         if (result === "10%引き券" || result === "5%引き券") {
             fetch("/apply_discount", {
                 method: "POST",
