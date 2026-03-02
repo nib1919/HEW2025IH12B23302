@@ -195,3 +195,53 @@ document.addEventListener("DOMContentLoaded", () => {
     sync();
   });
 });
+
+/* ==========================================================
+   5. セクションの下からの出現アニメーション
+   ----------------------------------------------------------
+   ・main 内の section を対象
+   ・section の最初の子 div があればそれを優先
+   ・なければ section 自体に適用
+========================================================== */
+document.addEventListener("DOMContentLoaded", () => {
+  const sections = document.querySelectorAll("main section");
+  const targets = new Set();
+
+  sections.forEach((section) => {
+    const firstChild = section.firstElementChild;
+    const firstChildDiv =
+      firstChild && firstChild.tagName === "DIV" ? firstChild : null;
+    targets.add(firstChildDiv || section);
+  });
+
+  // information 配下ページの info-card は個別にも必ず対象にする
+  const infoCards = document.querySelectorAll("main .info-page .info-card");
+  infoCards.forEach((card) => targets.add(card));
+
+  const revealTargets = Array.from(targets);
+  if (revealTargets.length === 0) return;
+
+  revealTargets.forEach((target) => {
+    target.classList.add("enter-up-on-view");
+  });
+
+  if (!("IntersectionObserver" in window)) {
+    revealTargets.forEach((target) => target.classList.add("is-visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle("is-visible", entry.isIntersecting);
+      });
+    },
+    {
+      root: null,
+      threshold: 0.01,
+      rootMargin: "0px 0px -8% 0px",
+    }
+  );
+
+  revealTargets.forEach((target) => observer.observe(target));
+});

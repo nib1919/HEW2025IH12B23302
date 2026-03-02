@@ -49,13 +49,19 @@ ol {
   --surface-link: #ccc;
   --surface-muted: #757575;
   --danger: #d9534f;
-  --glass-light-10: rgba(255, 255, 255, 0.1);
-  --glass-light-12: rgba(255, 255, 255, 0.12);
-  --glass-light-15: rgba(255, 255, 255, 0.15);
-  --glass-light-18: rgba(255, 255, 255, 0.18);
-  --glass-light-20: rgba(255, 255, 255, 0.2);
+  --glass-light-10: rgba(255, 255, 255, 0.2);
+  --glass-light-12: rgba(255, 255, 255, 0.22);
+  --glass-light-15: rgba(255, 255, 255, 0.25);
+  --glass-light-18: rgba(255, 255, 255, 0.28);
+  --glass-light-20: rgba(255, 255, 255, 0.3);
   --glass-dark-12: rgba(0, 0, 0, 0.12);
   --max-width: 1200px;
+  --text-shadow-emphasis: 0 2px 8px rgba(139, 69, 19, 0.65);
+  --products-shadow: drop-shadow(0 8px 14px rgba(139, 69, 19, 0.50));
+  --products-shadow-hover: drop-shadow(0 12px 20px rgba(139, 69, 19, 0.35));
+}
+.modal {
+  text-shadow: none;
 }
 
 /* =========================================================
@@ -65,7 +71,8 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-image: url("../img/bg.webp");
+  /* background-image: url("../img/bg.webp"); */
+  background-image: url("../img/bg-GPT.jpg");
   background-color: var(--color-bg);
   background-repeat: no-repeat;
   background-position: center center;
@@ -73,13 +80,29 @@ body {
   background-attachment: fixed;
 
   color: var(--color-white);
+  text-shadow: var(--text-shadow-emphasis);
   font-family: "Zen Maru Gothic", sans-serif;
-  font-weight: 400;
+  font-weight: 500;
   min-width: 320px;
+}
+
+img[src*="/img/products/"][src$=".png"],
+img[src*="/img/products/"][src*=".png?"],
+img[src*="/img/products/"][src$=".webp"],
+img[src*="/img/products/"][src*=".webp?"] {
+  filter: var(--products-shadow);
+}
+
+img[src*="/img/products/"][src$=".png"]:hover,
+img[src*="/img/products/"][src*=".png?"]:hover,
+img[src*="/img/products/"][src$=".webp"]:hover,
+img[src*="/img/products/"][src*=".webp?"]:hover {
+  filter: var(--products-shadow-hover);
 }
 
 main {
   flex: 1 0 auto;
+  padding: 1rem 0 2rem 0;
 }
 
 h1,
@@ -89,15 +112,20 @@ h2 {
   font-style: normal;
   letter-spacing: -1px;
   margin: 2rem auto 1rem auto;
+  text-shadow: none;
 }
 h1#privacy-policy{
   font-size: 1.2rem;
+}
+h2.order-title {
+  text-shadow: var(--text-shadow-emphasis);
 }
 
 /* =========================================================
    H1 見出し背景（画像を完整表示＆中央揃え）
 ========================================================= */
 main h1 {
+  filter: saturate(1.2);
   background-image: url("../img/bg-heading.webp");
   background-repeat: no-repeat;
   background-position: center;
@@ -126,6 +154,7 @@ main h1 {
 .admin-save-btn {
   background: var(--accent);
   color: var(--color-ink);
+  text-shadow: none;
 }
 
 .cart-item,
@@ -134,6 +163,29 @@ main h1 {
 .admin-table,
 .admin-form {
   background: var(--glass-light-10);
+}
+
+/* =========================================================
+   Enter View Animation (main content only)
+========================================================= */
+.enter-up-on-view {
+  opacity: 0;
+  transform: translateY(15px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  will-change: opacity, transform;
+}
+
+.enter-up-on-view.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-up-on-view {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 
@@ -543,22 +595,21 @@ main h1 {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  text-align: left;
+  text-align: center;
   color: var(--color-ink);
 }
 
 .item-card img {
   width: 100%;
   object-fit: cover;
-  border: 8px solid var(--main);
-  outline: 8px solid var(--accent);
+  /* border: 8px solid var(--main);
+  outline: 8px solid var(--accent); */
   outline-offset: -8px;
 }
 
 .item-card img:hover {
-  filter: saturate(1.3);
+  filter: saturate(1.3) var(--products-shadow-hover);
   transform: translateY(-4px);
-  box-shadow: 0 10px 20px rgba(0,0,0,0.25);
 }
 
 .item-card p {
@@ -570,7 +621,7 @@ main h1 {
 .item-desc {
   color: var(--color-white);
   font-size: 1.25rem;
-  margin-top: 2rem;
+  margin: 2rem 0 1rem 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -580,10 +631,11 @@ main h1 {
   color: var(--accent);
   font-size: 1.25rem;
   font-weight: 500;
+  margin: 1rem 0;
 }
 
 .price-tax {
-  font-size: 0.8em;
+  font-size: 0.7em;
 }
 
 @media (max-width: 1200px) {
@@ -775,7 +827,7 @@ main h1 {
 .cart-stock {
   margin: 0.2rem 0 0;
   font-size: 0.92rem;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .cart-actions {
@@ -855,7 +907,7 @@ button.checkout-btn {
 .checkout-lead {
   text-align: center;
   margin: 0.25rem 0 1.5rem;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .checkout-table {
@@ -1093,67 +1145,6 @@ button.checkout-btn {
 
 
 /********************************************************************
- * 12. ミニゲーム
- ********************************************************************/
-/* =========================
-   ミニゲーム入口
-========================= */
-.games-title {
-  font-size: 2rem;
-  text-align: center;
-  margin-bottom: 0.5rem;
-}
-
-.games-lead {
-  text-align: center;
-  color: var(--color-white);
-  margin-bottom: 2rem;
-}
-
-.games-grid {
-  display: flex;
-  justify-content: center;
-  gap: 2rem;
-}
-
-/* 画像カード */
-.game-card {
-  display: block;
-  width: 40%;
-  max-width: 420px;
-  border-radius: 14px;
-  margin: 0 2rem 2rem 2rem;
-  overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.game-card img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-/* 軽いホバー効果 */
-.game-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
-}
-
-/* モバイル対応 */
-@media (max-width: 768px) {
-  .games-grid {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .game-card {
-    width: 100%;
-  }
-}
-
-
-
-/********************************************************************
  * 13. フッター
  ********************************************************************/
 .footer {
@@ -1299,7 +1290,7 @@ button.checkout-btn {
 .info-card {
   margin: 1.5rem auto 0;
   max-width: 900px;
-  background: rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.25);
   border: 2px solid rgba(255, 255, 255, 0.18);
   border-radius: 14px;
   padding: 1.5rem;

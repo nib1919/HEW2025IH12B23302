@@ -21,6 +21,7 @@ app.secret_key = "secret-key"  # セッション用キー（本番では環境�
 
 
 def format_yen(value):
+    # 数値に変換できる場合のみ 3 桁カンマを付与して表示する
     try:
         number = int(float(value))
     except (TypeError, ValueError):
@@ -48,6 +49,7 @@ mail = Mail(app)
 
 COUPON_5 = "5%引き券"
 COUPON_10 = "10%引き券"
+# クーポン名称は DB / セッション / フロント間で同じ文字列を使う
 
 
 # =========================================================
@@ -58,7 +60,7 @@ DB_PATH = os.path.join(os.path.dirname(__file__), "ec.db")
 UPLOAD_FOLDER = os.path.join(
     os.path.dirname(__file__), "static", "img", "products"
 )
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif"}
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 
@@ -168,7 +170,8 @@ def init_db():
 
     conn.commit()
     
-    # 既存DB向けのカラム追加（マイページ用）
+    # 既存 DB 向け移行:
+    # CREATE TABLE IF NOT EXISTS では列追加されないため、存在確認して ALTER する
     user_columns = {
         row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()
     }
@@ -183,6 +186,33 @@ def init_db():
     if "coupon_10_count" not in user_columns:
         conn.execute("ALTER TABLE users ADD COLUMN coupon_10_count INTEGER DEFAULT 0")
 
+    # 画像拡張子移行: products.image が webp 以外の場合、対応する webp があれば置き換える
+    if os.path.isdir(app.config["UPLOAD_FOLDER"]):
+        file_name_map = {
+            name.lower(): name
+            for name in os.listdir(app.config["UPLOAD_FOLDER"])
+        }
+
+        image_rows = conn.execute("""
+            SELECT pID, image
+            FROM products
+            WHERE image IS NOT NULL
+        """).fetchall()
+
+        for row in image_rows:
+            image_name = row["image"]
+            root, ext = os.path.splitext(image_name)
+            if not root or ext.lower() == ".webp":
+                continue
+
+            webp_candidate = f"{root}.webp"
+            matched_webp_name = file_name_map.get(webp_candidate.lower())
+            if matched_webp_name and matched_webp_name != image_name:
+                conn.execute(
+                    "UPDATE products SET image = ? WHERE pID = ?",
+                    (matched_webp_name, row["pID"])
+                )
+
     conn.commit()
 
     conn.close()
@@ -194,6 +224,7 @@ init_db()
 
 @app.context_processor
 def inject_gacha_count():
+    # 全テンプレートで {{ gacha_count }} を参照できるようにする
     user_id = session.get("user_id")
     if not user_id:
         return {"gacha_count": None}
@@ -305,6 +336,7 @@ def gacha_use():
 # ---------------------------------------------------------
 @app.route("/draw")
 def draw():
+    # 重み付き抽選（合計 100）
     rewards = [
         ("ハズレ", 50),
         ("5％引き券", 30),
@@ -331,6 +363,7 @@ def apply_discount():
         return jsonify({"status": "error", "message": "無効な引き券です。"}), 400
 
     conn = get_db()
+    # ガチャで当選した券をユーザー保有数として加算
     if coupon == COUPON_10:
         conn.execute(
             "UPDATE users SET coupon_10_count = coupon_10_count + 1 WHERE userID = ?",
@@ -450,6 +483,7 @@ def add_to_cart(pID):
         return redirect(url_for("products"))
 
     stock = max(0, product["stock"])
+    # カート投入時点で在庫を予約する（以降は carts 側数量が正）
     reserved_quantity = min(quantity, stock)
 
     if reserved_quantity <= 0:
@@ -531,6 +565,7 @@ def delete_cart_item(cartID):
         WHERE cartID=? AND userID=?
     """, (cartID, user_id)).fetchone()
     if cart_item:
+        # カート削除時は予約分在庫を商品へ戻す
         conn.execute("""
             UPDATE products SET stock = stock + ?
             WHERE pID = ?
@@ -571,6 +606,7 @@ def update_cart_item(cartID):
     current_quantity = cart_item["current_quantity"]
 
     if quantity <= 0:
+        # 0 以下指定は削除扱い。予約在庫を全返却
         conn.execute("UPDATE products SET stock = stock + ? WHERE pID = ?",
                      (current_quantity, cart_item["pID"]))
         conn.execute("DELETE FROM carts WHERE cartID=?", (cartID,))
@@ -579,6 +615,7 @@ def update_cart_item(cartID):
         delta = desired_quantity - current_quantity
 
         if delta > 0:
+            # 増量時は商品在庫の残数分だけ反映
             addable = min(delta, max(0, cart_item["stock"]))
             new_quantity = current_quantity + addable
             if addable > 0:
@@ -592,6 +629,7 @@ def update_cart_item(cartID):
             if addable < delta:
                 flash(f"{cart_item['pName']} は在庫上限まで更新しました。")
         elif delta < 0:
+            # 減量時は差分を商品在庫へ返却
             restored = -delta
             conn.execute("UPDATE products SET stock = stock + ? WHERE pID = ?",
                          (restored, cart_item["pID"]))
@@ -631,7 +669,7 @@ def checkout():
     coupon_5_count = user_coupon_row["coupon_5_count"] if user_coupon_row else 0
     coupon_10_count = user_coupon_row["coupon_10_count"] if user_coupon_row else 0
 
-    # セッションの選択中引き券をチェック（2,000円以上のときだけ適用）
+    # セッションの選択中引き券をチェック（2,000 円以上かつ保有数ありで適用）
     discount = 0
     coupon = session.get("discount_coupon")
     if coupon_available and coupon == COUPON_10 and coupon_10_count > 0:
@@ -681,6 +719,7 @@ def checkout_select_coupon():
     conn.close()
 
     subtotal = sum(item["quantity"] * item["price"] for item in cart_items)
+    # 適用条件: 最低購入金額、かつ選択券の保有数
     if selected_coupon and subtotal < 2000:
         flash("引き券は購入金額が2,000円以上のときに使用できます。")
         session.pop("discount_coupon", None)
@@ -859,7 +898,8 @@ def checkout_confirm():
         conn.close()
         return redirect(url_for("cart"))
 
-    # 引き券確認（2,000円以上で所持券がある場合のみ）
+    # 引き券確認（2,000 円以上で所持券がある場合のみ）
+    # 在庫はカート投入時に予約済みのため、ここではクーポン反映と注文確定が中心
     discount_coupon = session.get("discount_coupon")
     subtotal = sum(item["quantity"] * item["price"] for item in cart_items)
     total = subtotal
@@ -878,6 +918,7 @@ def checkout_confirm():
             used_coupon = COUPON_5
 
     if used_coupon == COUPON_10:
+        # 利用確定した券だけ消費する
         conn.execute(
             "UPDATE users SET coupon_10_count = coupon_10_count - 1 WHERE userID = ?",
             (user_id,)
@@ -909,6 +950,7 @@ def checkout_confirm():
     order_id = cursor.lastrowid
 
     # ===== 注文明細登録 =====
+    # 価格は購入時点の単価を保存し、商品マスタの後続更新の影響を受けないようにする
     for item in cart_items:
         conn.execute(
             "INSERT INTO order_items (orderID, pID, quantity, price) VALUES (?, ?, ?, ?)",
@@ -920,6 +962,7 @@ def checkout_confirm():
     conn.commit()
 
     # ===== メール送信 =====
+    # メール送信失敗時のリトライ/非同期化は今後の改善ポイント
     user_email_row = conn.execute(
         "SELECT email FROM users WHERE userID = ?",
         (user_id,)
@@ -1004,6 +1047,7 @@ def admin_stock():
 #  管理：商品追加
 # ---------------------------------------------------------
 def allowed_file(filename):
+    # 拡張子ベースの簡易判定（厳密な MIME 検証は未実装）
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
@@ -1025,6 +1069,7 @@ def add_product():
             candidate = filename
             save_path = os.path.join(app.config["UPLOAD_FOLDER"], candidate)
             counter = 1
+            # 同名ファイル衝突を回避（foo.webp -> foo_1.webp ...）
             while os.path.exists(save_path):
                 candidate = f"{root}_{counter}{ext}"
                 save_path = os.path.join(app.config["UPLOAD_FOLDER"], candidate)
@@ -1107,6 +1152,7 @@ def delete_product(pID):
             (image_filename,)
         ).fetchone()["cnt"]
         if in_use_count == 0:
+            # 他商品で参照されなくなった画像だけ物理削除
             image_path = os.path.join(app.config["UPLOAD_FOLDER"], image_filename)
             if os.path.isfile(image_path):
                 os.remove(image_path)
@@ -1120,6 +1166,7 @@ def delete_product(pID):
 # ---------------------------------------------------------
 @app.route("/search")
 def search_page():
+    # サーバーサイド検索（初期表示時は結果なし）
     q = request.args.get("q", "").strip()
 
     conn = get_db()
@@ -1134,6 +1181,7 @@ def search_page():
 
 @app.route("/api/search")
 def search():
+    # オートコンプリート用 API（軽量レスポンス）
     keyword = request.args.get("keyword", "").strip()
     print("keyword:", keyword)
 

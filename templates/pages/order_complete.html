@@ -16,7 +16,7 @@
         <p><strong>注文番号:</strong> {{ order_id }}</p>
         <p><strong>合計金額:</strong> ¥{{ total|yen }}</p>
     </div>
-
+    <a href="{{ url_for('game') }}" class="order-home-btn">ゲームを遊びに行く</a>
     <a href="{{ url_for('index') }}" class="order-home-btn">トップページへ戻る</a>
 
 </div>

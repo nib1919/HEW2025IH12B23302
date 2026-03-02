@@ -1,6 +1,11 @@
 {% extends "layout/base.html" %}
 
 {% block title %}じゃんけん | デジタル昭和横丁{% endblock %}
+{% block body_class %}page-game-janken{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+{% endblock %}
 
 {% block content %}
 <div class="janken-wrapper">

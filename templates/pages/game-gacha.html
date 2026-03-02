@@ -1,6 +1,11 @@
 {% extends "layout/base.html" %}
 
 {% block title %}ガチャ | デジタル昭和横丁{% endblock %}
+{% block body_class %}page-game-gacha{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+{% endblock %}
 
 {% block content %}
 <div class="game-wrapper">
