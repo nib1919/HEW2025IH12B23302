@@ -88,6 +88,10 @@ body {
 
 img[src*="/img/products/"][src$=".png"],
 img[src*="/img/products/"][src*=".png?"],
+img[src*="/img/products/"][src$=".jpg"],
+img[src*="/img/products/"][src*=".jpg?"],
+img[src*="/img/products/"][src$=".jpeg"],
+img[src*="/img/products/"][src*=".jpeg?"],
 img[src*="/img/products/"][src$=".webp"],
 img[src*="/img/products/"][src*=".webp?"] {
   filter: var(--products-shadow);
@@ -95,6 +99,10 @@ img[src*="/img/products/"][src*=".webp?"] {
 
 img[src*="/img/products/"][src$=".png"]:hover,
 img[src*="/img/products/"][src*=".png?"]:hover,
+img[src*="/img/products/"][src$=".jpg"]:hover,
+img[src*="/img/products/"][src*=".jpg?"]:hover,
+img[src*="/img/products/"][src$=".jpeg"]:hover,
+img[src*="/img/products/"][src*=".jpeg?"]:hover,
 img[src*="/img/products/"][src$=".webp"]:hover,
 img[src*="/img/products/"][src*=".webp?"]:hover {
   filter: var(--products-shadow-hover);

@@ -60,7 +60,7 @@ DB_PATH = os.path.join(os.path.dirname(__file__), "ec.db")
 UPLOAD_FOLDER = os.path.join(
     os.path.dirname(__file__), "static", "img", "products"
 )
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 
@@ -929,18 +929,19 @@ def checkout_confirm():
             (user_id,)
         )
 
-    # ===== 購入ごとに わくわく券を1枚付与 =====
-    conn.execute(
-        "UPDATE users SET gacha_count = gacha_count + 1 WHERE userID = ?",
-        (user_id,)
-    )
+    if total < 0:
+        total = 0
+
+    # ===== 購入金額 3,000 円ごとに わくわく券を付与 =====
+    gacha_reward = total // 3000
+    if gacha_reward > 0:
+        conn.execute(
+            "UPDATE users SET gacha_count = gacha_count + ? WHERE userID = ?",
+            (gacha_reward, user_id)
+        )
 
     # 使った引き券選択をクリア
     session.pop("discount_coupon", None)
-
-    # ===== 注文登録 =====
-    if total < 0:
-        total = 0
 
     # ===== 注文登録 =====
     cursor = conn.execute("""
@@ -1051,6 +1052,23 @@ def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
+def save_uploaded_product_image(image_file):
+    filename = secure_filename(image_file.filename)
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    root, ext = os.path.splitext(filename)
+    candidate = filename
+    save_path = os.path.join(app.config["UPLOAD_FOLDER"], candidate)
+    counter = 1
+    # 同名ファイル衝突を回避（foo.webp -> foo_1.webp ...）
+    while os.path.exists(save_path):
+        candidate = f"{root}_{counter}{ext}"
+        save_path = os.path.join(app.config["UPLOAD_FOLDER"], candidate)
+        counter += 1
+
+    image_file.save(save_path)
+    return candidate
+
+
 @app.route("/products/add", methods=["GET", "POST"])
 def add_product():
     conn = get_db()
@@ -1058,25 +1076,16 @@ def add_product():
         tagID = request.form.get("tagID")
         pName = request.form["pName"]
         price = request.form["price"]
-        pDescription = request.form["pDescription"]
+        pDescription = request.form.get("pDescription", "")
+        pDescription = pDescription.replace("\r\n", "\n").replace("/n", "\n").replace("\\n", "\n")
         country = request.form["country"]
 
         image_file = request.files.get("image")
-        if image_file and allowed_file(image_file.filename):
-            filename = secure_filename(image_file.filename)
-            os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
-            root, ext = os.path.splitext(filename)
-            candidate = filename
-            save_path = os.path.join(app.config["UPLOAD_FOLDER"], candidate)
-            counter = 1
-            # 同名ファイル衝突を回避（foo.webp -> foo_1.webp ...）
-            while os.path.exists(save_path):
-                candidate = f"{root}_{counter}{ext}"
-                save_path = os.path.join(app.config["UPLOAD_FOLDER"], candidate)
-                counter += 1
-
-            image_file.save(save_path)
-            filename = candidate
+        if image_file and image_file.filename:
+            if not allowed_file(image_file.filename):
+                conn.close()
+                return "画像形式は jpg / jpeg / png / webp のみ対応です。", 400
+            filename = save_uploaded_product_image(image_file)
         else:
             filename = None
 
@@ -1110,9 +1119,16 @@ def edit_product(pID):
         tagID = request.form["tagID"]
         pName = request.form["pName"]
         price = request.form["price"]
-        pDescription = request.form["pDescription"]
+        pDescription = request.form.get("pDescription", "")
+        pDescription = pDescription.replace("\r\n", "\n").replace("/n", "\n").replace("\\n", "\n")
         country = request.form["country"]
-        image = request.form["image"]
+        image = product_row["image"] if product_row else None
+        image_file = request.files.get("image_file")
+        if image_file and image_file.filename:
+            if not allowed_file(image_file.filename):
+                conn.close()
+                return "画像形式は jpg / jpeg / png / webp のみ対応です。", 400
+            image = save_uploaded_product_image(image_file)
 
         conn.execute("""
             UPDATE products
