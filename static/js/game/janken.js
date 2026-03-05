@@ -24,7 +24,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const playerHandEl = document.getElementById("player-hand");
     const computerHandEl = document.getElementById("computer-hand");
     const resultMessageEl = document.getElementById("result-message");
-    const playAgainBtn = document.getElementById("play-again-btn");
     const roundRestartWrap = document.getElementById("janken-restart");
     const roundRestartBtn = document.getElementById("round-restart-btn");
     const confirmModal = document.getElementById("jankenConfirmModal");
@@ -67,7 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    playAgainBtn.addEventListener("click", resetGame);
     roundRestartBtn?.addEventListener("click", resetGame);
 
     // =========================

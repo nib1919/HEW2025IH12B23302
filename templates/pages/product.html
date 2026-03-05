@@ -21,8 +21,11 @@
         <a href="#">商品一覧</a> ＞
         <span>{{ product['pName'] }}</span>
       </nav>
-
-      <h2 class="product-title">{{ product['pName'] }}</h2>
+      {% set country_labels = {"Japan": "日本", "China": "中国"} %}
+      <div class="product-title-wrapper">
+        <h2 class="product-title">{{ product['pName'] }}</h2>
+        <p class="product-country">{{ country_labels.get(product['country'], product['country']) }}</p>
+      </div>
 
       <p class="product-price">
         ¥{{ product['price']|yen }}<span class="price-tax">（税込み）</span></span>
