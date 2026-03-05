@@ -7,6 +7,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const resultText = document.getElementById("resultText");
     const closeModal = document.getElementById("closeModal");
     const backdrop = modal?.querySelector(".modal__backdrop");
+    const confirmModal = document.getElementById("gachaConfirmModal");
+    const confirmBackdrop = confirmModal?.querySelector(".modal__backdrop");
+    const confirmOkBtn = document.getElementById("gachaConfirmOk");
+    const confirmCancelBtn = document.getElementById("gachaConfirmCancel");
+    const noticeModal = document.getElementById("gachaNoticeModal");
+    const noticeBackdrop = noticeModal?.querySelector(".modal__backdrop");
+    const noticeOkBtn = document.getElementById("gachaNoticeOk");
+    const noticeText = document.getElementById("gachaNoticeText");
 
     // HTMLのdata属性から画像のパスを取得
     const assetsEl = document.getElementById("gacha-assets");
@@ -95,18 +103,73 @@ document.addEventListener("DOMContentLoaded", () => {
         modal.setAttribute("aria-hidden", "true");
     }
 
+    function openSimpleModal(targetModal) {
+        targetModal?.classList.add("is-open");
+        targetModal?.setAttribute("aria-hidden", "false");
+    }
+
+    function closeSimpleModal(targetModal) {
+        targetModal?.classList.remove("is-open");
+        targetModal?.setAttribute("aria-hidden", "true");
+    }
+
+    function confirmConsumeTicket() {
+        return new Promise((resolve) => {
+            openSimpleModal(confirmModal);
+
+            const cleanup = () => {
+                confirmOkBtn?.removeEventListener("click", onOk);
+                confirmCancelBtn?.removeEventListener("click", onCancel);
+                confirmBackdrop?.removeEventListener("click", onCancel);
+                closeSimpleModal(confirmModal);
+            };
+
+            const onOk = () => {
+                cleanup();
+                resolve(true);
+            };
+
+            const onCancel = () => {
+                cleanup();
+                resolve(false);
+            };
+
+            confirmOkBtn?.addEventListener("click", onOk);
+            confirmCancelBtn?.addEventListener("click", onCancel);
+            confirmBackdrop?.addEventListener("click", onCancel);
+        });
+    }
+
+    function showNotice(message) {
+        noticeText.textContent = message;
+        openSimpleModal(noticeModal);
+    }
+
+    function decrementHeaderGachaCount() {
+        const countEl = document.getElementById("headerGachaCount");
+        if (!countEl) return;
+        const current = Number.parseInt(countEl.dataset.count || countEl.textContent || "0", 10);
+        const next = Math.max(0, Number.isNaN(current) ? 0 : current - 1);
+        countEl.dataset.count = String(next);
+        countEl.textContent = String(next);
+    }
+
     // ---------- イベントリスナー ----------
     startBtn?.addEventListener("click", async () => {
         if (spinning) return;
+
+        const confirmed = await confirmConsumeTicket();
+        if (!confirmed) return;
 
         // 🔽 まずサーバーで回数チェック＆消費
         const res = await fetch("/gacha/use", { method: "POST" });
         const data = await res.json();
 
         if (!data.ok) {
-            alert(data.message);
+            showNotice(data.message || "わくわく券がありません");
             return;
         }
+        decrementHeaderGachaCount();
 
         spinning = true;
         startBtn.disabled = true;
@@ -124,7 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
             await wait(500);
         }
 
-        // クーポン送信
+        // 引き券送信
         if (result === "10%引き券" || result === "5%引き券") {
             fetch("/apply_discount", {
                 method: "POST",
@@ -142,4 +205,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     closeModal?.addEventListener("click", close);
     backdrop?.addEventListener("click", close);
+    noticeOkBtn?.addEventListener("click", () => closeSimpleModal(noticeModal));
+    noticeBackdrop?.addEventListener("click", () => closeSimpleModal(noticeModal));
 });

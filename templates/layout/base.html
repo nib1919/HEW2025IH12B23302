@@ -6,14 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}デジタル昭和横丁{% endblock %}</title>
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/game-gacha.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/game-janken.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  {% block extra_css %}{% endblock %}
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=Shippori+Antique+B1&family=Zen+Antique+Soft&family=Zen+Maru+Gothic:wght@300;400;500;700;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+Antique:wght@300;400;500;700;900&family=Zen+Maru+Gothic:wght@300;400;500;700;900&display=swap"
     rel="stylesheet">
 
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">

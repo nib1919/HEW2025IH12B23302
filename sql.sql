@@ -56,9 +56,9 @@ WHERE name LIKE ? OR description LIKE ?
 -- サンプルレコード
 INSERT INTO products (tagID, pName, price, pDescription, country, image)
 VALUES
-(1, 'うまい棒チーズ味　30本', 388, '日本を代表する駄菓子。コーンポタージュ味のサクサクスナック。', 'Japan', 'umaibo_cheese.jpg'),
-(1, 'ベビースターラーメン', 29, '「ラーメンをそのまま食べる」という発想から生まれた、味付けフライ麺風のスナック菓子', 'Japan', 'babystar_ramen.jpg'),
-(1, '江戸駄菓子ふ菓子　8本', 270, '小麦粉の香り豊かに焼き上げた麩に、含蜜糖、黒砂糖、砂糖を使用したふ菓子。', 'Japan', 'edodagasi_fugashi.jpg');
+(1, 'うまい棒チーズ味　30本', 388, '日本を代表する駄菓子。コーンポタージュ味のサクサクスナック。', 'Japan', 'umaibo_cheese.webp'),
+(1, 'ベビースターラーメン', 29, '「ラーメンをそのまま食べる」という発想から生まれた、味付けフライ麺風のスナック菓子', 'Japan', 'babystar_ramen.webp'),
+(1, '江戸駄菓子ふ菓子　8本', 270, '小麦粉の香り豊かに焼き上げた麩に、含蜜糖、黒砂糖、砂糖を使用したふ菓子。', 'Japan', 'Edodagasi_Fugashi.webp');
 
 -- おすすめ
 INSERT INTO recommendations (productID, slot, month)

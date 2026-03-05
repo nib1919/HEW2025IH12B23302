@@ -7,7 +7,7 @@
   {% for product in products %}
     <div class="product">
       <h3>{{ product.pName }}</h3>
-      <p>価格: {{ product.price }}円</p>
+      <p>価格: {{ product.price|yen }}円</p>
 
       {% if product.image %}
         <img src="{{ url_for('static', filename='img/' ~ product.image) }}"

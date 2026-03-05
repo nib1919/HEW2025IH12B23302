@@ -17,7 +17,7 @@
             <tr>
                 <th>ID</th>
                 <th>商品名</th>
-                <th>価格</th>
+                <th class="table-price">価格</th>
                 <th>画像</th>
                 <th>操作</th>
             </tr>
@@ -30,7 +30,7 @@
 
                 <td>{{ p.pName }}</td>
 
-                <td>¥{{ p.price }}</td>
+                <td class="table-price">¥{{ p.price|yen }}</td>
 
                 <td>
                     {% if p.image %}

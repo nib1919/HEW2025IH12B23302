@@ -6,7 +6,7 @@
 
 <div class="order-complete-container">
 
-    <h1 class="order-title">ご注文が完了しました</h1>
+    <h2 class="order-title">ご注文が完了しました</h2>
 
     <p class="order-message">
         ご購入ありがとうございます。注文内容をメールにてお送りしました。
@@ -14,15 +14,15 @@
 
     <div class="order-summary-box">
         <p><strong>注文番号:</strong> {{ order_id }}</p>
-        <p><strong>合計金額:</strong> ¥{{ total }}</p>
+        <p><strong>合計金額:</strong> ¥{{ total|yen }}</p>
     </div>
-
+    <a href="{{ url_for('game') }}" class="order-home-btn">ゲームを遊びに行く</a>
     <a href="{{ url_for('index') }}" class="order-home-btn">トップページへ戻る</a>
 
 </div>
 
 {% endblock %}
 {% block scripts %}
-<!-- ここで外部JSを読み込む -->
+<!-- ここで外部スクリプトを読み込む -->
 <script src="{{ url_for('static', filename='js/game/game-gacha-canvas.js') }}"></script>
 {% endblock %}

@@ -14,14 +14,28 @@ from flask import request
 
 
 # =========================================================
-#  Flask アプリ設定
+#  Flaskアプリ設定
 # =========================================================
 app = Flask(__name__)
 app.secret_key = "secret-key"  # セッション用キー（本番では環境変数にする）
 
 
+def format_yen(value):
+    # 数値に変換できる場合のみ 3 桁カンマを付与して表示する
+    try:
+        number = int(float(value))
+    except (TypeError, ValueError):
+        return value
+    return f"{number:,}"
+
+
+@app.template_filter("yen")
+def yen_filter(value):
+    return format_yen(value)
+
+
 # =========================================================
-#  Flask-Mail 設定（注文確認メール送信用）
+#  Flask-Mail 設定（注文確認メール用）
 #  ※本番運用ではパスワード等は.env/環境変数で管理推奨
 # =========================================================
 app.config["MAIL_SERVER"] = "smtp.gmail.com"
@@ -33,19 +47,25 @@ app.config["MAIL_DEFAULT_SENDER"] = "noywwsabu@gmail.com"
 
 mail = Mail(app)
 
+COUPON_5 = "5%引き券"
+COUPON_10 = "10%引き券"
+# クーポン名称は DB / セッション / フロント間で同じ文字列を使う
+
 
 # =========================================================
-#  SQLite DB 設定
+#  SQLiteデータベース設定
 # =========================================================
 DB_PATH = os.path.join(os.path.dirname(__file__), "ec.db")
 
-UPLOAD_FOLDER = "static/img"
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif"}
+UPLOAD_FOLDER = os.path.join(
+    os.path.dirname(__file__), "static", "img", "products"
+)
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 
 # ---------------------------------------------------------
-#  DB接続（row_factoryつき）
+#  データベース接続（row factory付き）
 # ---------------------------------------------------------
 def get_db():
     conn = sqlite3.connect(DB_PATH)
@@ -54,7 +74,7 @@ def get_db():
 
 
 # ---------------------------------------------------------
-#  DB初期化（必要なテーブルが無ければ作成）
+#  データベース初期化（必要なテーブルが無ければ作成）
 # ---------------------------------------------------------
 def init_db():
     conn = get_db()
@@ -100,7 +120,7 @@ def init_db():
     )
     """)
 
-    # carts テーブル（カート機能）
+    # carts用テーブル
     conn.execute("""
     CREATE TABLE IF NOT EXISTS carts (
         cartID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -112,7 +132,7 @@ def init_db():
     )
     """)
 
-    # users テーブル（会員情報）
+    # usersテーブル（注文情報）
     conn.execute("""
     CREATE TABLE IF NOT EXISTS users (
         userID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -124,7 +144,7 @@ def init_db():
     )
     """)
 
-    # orders テーブル（注文情報）
+    # ordersテーブル（注文情報）
     conn.execute("""
     CREATE TABLE IF NOT EXISTS orders (
         orderID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -135,7 +155,7 @@ def init_db():
     )
     """)
 
-    # order_items テーブル（注文商品）
+    # order_itemsテーブル（注文情報）
     conn.execute("""
     CREATE TABLE IF NOT EXISTS order_items (
         orderItemID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -148,24 +168,75 @@ def init_db():
     )
     """)
 
-    # order_items テーブル（注文商品）
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS users (
-        userID INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        phone TEXT NOT NULL,
-        email TEXT NOT NULL UNIQUE,
-        password TEXT NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )
-    """)
+    conn.commit()
+    
+    # 既存 DB 向け移行:
+    # CREATE TABLE IF NOT EXISTS では列追加されないため、存在確認して ALTER する
+    user_columns = {
+        row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()
+    }
+    if "user_icon" not in user_columns:
+        conn.execute(
+            "ALTER TABLE users ADD COLUMN user_icon TEXT DEFAULT 'icons-login.png'"
+        )
+    if "gacha_count" not in user_columns:
+        conn.execute("ALTER TABLE users ADD COLUMN gacha_count INTEGER DEFAULT 0")
+    if "coupon_5_count" not in user_columns:
+        conn.execute("ALTER TABLE users ADD COLUMN coupon_5_count INTEGER DEFAULT 0")
+    if "coupon_10_count" not in user_columns:
+        conn.execute("ALTER TABLE users ADD COLUMN coupon_10_count INTEGER DEFAULT 0")
+
+    # 画像拡張子移行: products.image が webp 以外の場合、対応する webp があれば置き換える
+    if os.path.isdir(app.config["UPLOAD_FOLDER"]):
+        file_name_map = {
+            name.lower(): name
+            for name in os.listdir(app.config["UPLOAD_FOLDER"])
+        }
+
+        image_rows = conn.execute("""
+            SELECT pID, image
+            FROM products
+            WHERE image IS NOT NULL
+        """).fetchall()
+
+        for row in image_rows:
+            image_name = row["image"]
+            root, ext = os.path.splitext(image_name)
+            if not root or ext.lower() == ".webp":
+                continue
+
+            webp_candidate = f"{root}.webp"
+            matched_webp_name = file_name_map.get(webp_candidate.lower())
+            if matched_webp_name and matched_webp_name != image_name:
+                conn.execute(
+                    "UPDATE products SET image = ? WHERE pID = ?",
+                    (matched_webp_name, row["pID"])
+                )
 
     conn.commit()
+
     conn.close()
 
 
-# Flask 起動時に DB 初期化
+# アプリ起動時にデータベースを初期化
 init_db()
+
+
+@app.context_processor
+def inject_gacha_count():
+    # 全テンプレートで {{ gacha_count }} を参照できるようにする
+    user_id = session.get("user_id")
+    if not user_id:
+        return {"gacha_count": None}
+
+    conn = get_db()
+    row = conn.execute(
+        "SELECT gacha_count FROM users WHERE userID = ?",
+        (user_id,)
+    ).fetchone()
+    conn.close()
+
+    return {"gacha_count": row["gacha_count"] if row else 0}
 
 
 # =========================================================
@@ -180,17 +251,9 @@ def index():
     conn = get_db()
     current_month = datetime.datetime.now().strftime("%Y-%m")
 
-    q = request.args.get("q")
-
-    if q:
-        all_products = conn.execute(
-            "SELECT * FROM products WHERE pName LIKE ?;",
-            (f"%{q}%",)
-        ).fetchall()
-    else:
-        all_products = conn.execute(
-            "SELECT * FROM products;"
-        ).fetchall()
+    all_products = conn.execute(
+        "SELECT * FROM products;"
+    ).fetchall()
 
     sql_rec = """
         SELECT products.*
@@ -201,25 +264,13 @@ def index():
     """
     recommended = conn.execute(sql_rec, (current_month,)).fetchall()
 
-    # 🔽 追加：ガチャ残り回数
-    gacha_count = 0
-    user_id = session.get("user_id")
-    if user_id:
-        row = conn.execute(
-            "SELECT gacha_count FROM users WHERE userID = ?",
-            (user_id,)
-        ).fetchone()
-        if row:
-            gacha_count = row["gacha_count"]
-
     conn.close()
 
     return render_template(
         "pages/index.html",
         recommended=recommended,
         all_products=all_products,
-        q=q,
-        gacha_count=gacha_count  # ← 渡す
+        q=""
     )
 
 
@@ -267,7 +318,7 @@ def gacha_use():
 
     if not row or row["gacha_count"] <= 0:
         conn.close()
-        return {"ok": False, "message": "ガチャ回数がありません"}
+        return {"ok": False, "message": "わくわく券がありません"}
 
     # 🔽 1回消費
     conn.execute(
@@ -281,10 +332,11 @@ def gacha_use():
 
 
 # ---------------------------------------------------------
-#  ガチャ抽選API（フロントから fetch で呼ぶ）
+#  ガチャ抽選API（フロントから呼び出し）
 # ---------------------------------------------------------
 @app.route("/draw")
 def draw():
+    # 重み付き抽選（合計 100）
     rewards = [
         ("ハズレ", 50),
         ("5％引き券", 30),
@@ -299,15 +351,34 @@ def draw():
 
     return jsonify({"reward": reward})
 
-from flask import session, request, jsonify
-
 @app.route("/apply_discount", methods=["POST"])
 def apply_discount():
-    data = request.get_json()
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"status": "error", "message": "ログインしてください。"}), 401
+
+    data = request.get_json() or {}
     coupon = data.get("coupon")
-    if coupon:
-        # セッションに保存
-        session['discount_coupon'] = coupon
+    if coupon not in (COUPON_5, COUPON_10):
+        return jsonify({"status": "error", "message": "無効な引き券です。"}), 400
+
+    conn = get_db()
+    # ガチャで当選した券をユーザー保有数として加算
+    if coupon == COUPON_10:
+        conn.execute(
+            "UPDATE users SET coupon_10_count = coupon_10_count + 1 WHERE userID = ?",
+            (user_id,)
+        )
+    else:
+        conn.execute(
+            "UPDATE users SET coupon_5_count = coupon_5_count + 1 WHERE userID = ?",
+            (user_id,)
+        )
+    conn.commit()
+    conn.close()
+
+    # 獲得した券を次回購入時に選択しやすいように保持
+    session["discount_coupon"] = coupon
     return jsonify({"status": "ok"})
 
 
@@ -366,6 +437,7 @@ def login():
         if user and check_password_hash(user["password"], password):
             session["user_id"] = user["userID"]
             session["user_name"] = user["name"]
+            session["user_icon"] = user["user_icon"] or "icons-login.png"
             flash(f"{user['name']}さん、ログインしました。")
             return redirect(url_for("index"))
 
@@ -395,9 +467,30 @@ def add_to_cart(pID):
         flash("ログインが必要です。")
         return redirect(url_for("login"))
 
-    quantity = int(request.form.get("quantity", 1))
+    try:
+        quantity = int(request.form.get("quantity", 1))
+    except (TypeError, ValueError):
+        quantity = 1
+    quantity = max(1, quantity)
 
     conn = get_db()
+    product = conn.execute("""
+        SELECT pName, stock FROM products WHERE pID=?
+    """, (pID,)).fetchone()
+    if not product:
+        conn.close()
+        flash("商品が見つかりません。")
+        return redirect(url_for("products"))
+
+    stock = max(0, product["stock"])
+    # カート投入時点で在庫を予約する（以降は carts 側数量が正）
+    reserved_quantity = min(quantity, stock)
+
+    if reserved_quantity <= 0:
+        conn.close()
+        flash(f"{product['pName']} は在庫切れです。")
+        return redirect(url_for("cart"))
+
     existing = conn.execute("""
         SELECT * FROM carts WHERE userID=? AND pID=?
     """, (user_id, pID)).fetchone()
@@ -406,17 +499,26 @@ def add_to_cart(pID):
         conn.execute("""
             UPDATE carts SET quantity = quantity + ?
             WHERE cartID=?
-        """, (quantity, existing["cartID"]))
+        """, (reserved_quantity, existing["cartID"]))
     else:
         conn.execute("""
             INSERT INTO carts (userID, pID, quantity)
             VALUES (?, ?, ?)
-        """, (user_id, pID, quantity))
+        """, (user_id, pID, reserved_quantity))
+
+    conn.execute("""
+        UPDATE products
+        SET stock = stock - ?
+        WHERE pID = ?
+    """, (reserved_quantity, pID))
 
     conn.commit()
     conn.close()
 
-    flash("カートに追加しました。")
+    if reserved_quantity < quantity:
+        flash(f"{product['pName']} は在庫上限（{stock}個）まで追加しました。")
+    else:
+        flash("カートに追加しました。")
     return redirect(url_for("cart"))
 
 
@@ -432,7 +534,8 @@ def cart():
 
     conn = get_db()
     items = conn.execute("""
-        SELECT c.cartID, c.quantity, p.pName, p.price, p.image
+        SELECT c.cartID, c.quantity, p.pName, p.price, p.image, p.stock,
+               (p.stock + c.quantity) AS max_quantity
         FROM carts c
         JOIN products p ON c.pID = p.pID
         WHERE c.userID = ?
@@ -451,8 +554,23 @@ def cart():
 # ---------------------------------------------------------
 @app.route("/cart/delete/<int:cartID>", methods=["POST"])
 def delete_cart_item(cartID):
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("ログインが必要です。")
+        return redirect(url_for("login"))
+
     conn = get_db()
-    conn.execute("DELETE FROM carts WHERE cartID=?", (cartID,))
+    cart_item = conn.execute("""
+        SELECT pID, quantity FROM carts
+        WHERE cartID=? AND userID=?
+    """, (cartID, user_id)).fetchone()
+    if cart_item:
+        # カート削除時は予約分在庫を商品へ戻す
+        conn.execute("""
+            UPDATE products SET stock = stock + ?
+            WHERE pID = ?
+        """, (cart_item["quantity"], cart_item["pID"]))
+        conn.execute("DELETE FROM carts WHERE cartID=?", (cartID,))
     conn.commit()
     conn.close()
     return redirect(url_for("cart"))
@@ -463,14 +581,60 @@ def delete_cart_item(cartID):
 # ---------------------------------------------------------
 @app.route("/cart/update/<int:cartID>", methods=["POST"])
 def update_cart_item(cartID):
-    quantity = int(request.form.get("quantity", 1))
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("ログインが必要です。")
+        return redirect(url_for("login"))
+
+    try:
+        quantity = int(request.form.get("quantity", 1))
+    except (TypeError, ValueError):
+        quantity = 1
+
     conn = get_db()
+    cart_item = conn.execute("""
+        SELECT c.cartID, c.pID, c.quantity AS current_quantity, p.pName, p.stock
+        FROM carts c
+        JOIN products p ON c.pID = p.pID
+        WHERE c.cartID=? AND c.userID=?
+    """, (cartID, user_id)).fetchone()
+    if not cart_item:
+        conn.close()
+        flash("対象のカート商品が見つかりません。")
+        return redirect(url_for("cart"))
+
+    current_quantity = cart_item["current_quantity"]
 
     if quantity <= 0:
+        # 0 以下指定は削除扱い。予約在庫を全返却
+        conn.execute("UPDATE products SET stock = stock + ? WHERE pID = ?",
+                     (current_quantity, cart_item["pID"]))
         conn.execute("DELETE FROM carts WHERE cartID=?", (cartID,))
     else:
-        conn.execute("UPDATE carts SET quantity=? WHERE cartID=?",
-                     (quantity, cartID))
+        desired_quantity = max(1, quantity)
+        delta = desired_quantity - current_quantity
+
+        if delta > 0:
+            # 増量時は商品在庫の残数分だけ反映
+            addable = min(delta, max(0, cart_item["stock"]))
+            new_quantity = current_quantity + addable
+            if addable > 0:
+                conn.execute("UPDATE products SET stock = stock - ? WHERE pID = ?",
+                             (addable, cart_item["pID"]))
+            if new_quantity <= 0:
+                conn.execute("DELETE FROM carts WHERE cartID=?", (cartID,))
+            else:
+                conn.execute("UPDATE carts SET quantity=? WHERE cartID=?",
+                             (new_quantity, cartID))
+            if addable < delta:
+                flash(f"{cart_item['pName']} は在庫上限まで更新しました。")
+        elif delta < 0:
+            # 減量時は差分を商品在庫へ返却
+            restored = -delta
+            conn.execute("UPDATE products SET stock = stock + ? WHERE pID = ?",
+                         (restored, cart_item["pID"]))
+            conn.execute("UPDATE carts SET quantity=? WHERE cartID=?",
+                         (desired_quantity, cartID))
 
     conn.commit()
     conn.close()
@@ -489,60 +653,225 @@ def checkout():
 
     conn = get_db()
     items = conn.execute("""
-        SELECT c.pID, c.quantity, p.pName, p.price
+        SELECT c.pID, c.quantity, p.pName, p.price, p.image, p.stock
         FROM carts c
         JOIN products p ON c.pID = p.pID
         WHERE c.userID = ?
     """, (user_id,)).fetchall()
+    subtotal = sum(item["quantity"] * item["price"] for item in items)
+    coupon_available = subtotal >= 2000
+
+    user_coupon_row = conn.execute(
+        "SELECT coupon_5_count, coupon_10_count FROM users WHERE userID = ?",
+        (user_id,)
+    ).fetchone()
     conn.close()
+    coupon_5_count = user_coupon_row["coupon_5_count"] if user_coupon_row else 0
+    coupon_10_count = user_coupon_row["coupon_10_count"] if user_coupon_row else 0
 
-    total = sum(item["quantity"] * item["price"] for item in items)
-
-    # セッションの割引券をチェック
+    # セッションの選択中引き券をチェック（2,000 円以上かつ保有数ありで適用）
     discount = 0
     coupon = session.get("discount_coupon")
-    if coupon == "10%引き券":
-        discount = total * 0.10
-    elif coupon == "5%引き券":
-        discount = total * 0.05
+    if coupon_available and coupon == COUPON_10 and coupon_10_count > 0:
+        discount = subtotal * 0.10
+    elif coupon_available and coupon == COUPON_5 and coupon_5_count > 0:
+        discount = subtotal * 0.05
+    else:
+        coupon = None
 
-    total_after_discount = total - discount
+    total_after_discount = subtotal - discount
 
     return render_template(
         "pages/checkout.html",
         items=items,
+        subtotal=subtotal,
         total=total_after_discount,
         discount=discount,
-        coupon=coupon
+        coupon=coupon,
+        coupon_available=coupon_available,
+        coupon_5_count=coupon_5_count,
+        coupon_10_count=coupon_10_count,
     )
+
+@app.route("/checkout/select_coupon", methods=["POST"])
+def checkout_select_coupon():
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("ログインしてください。")
+        return redirect(url_for("login"))
+
+    selected_coupon = request.form.get("coupon", "")
+    if selected_coupon not in ("", COUPON_5, COUPON_10):
+        flash("引き券の選択が不正です。")
+        return redirect(url_for("checkout"))
+
+    conn = get_db()
+    cart_items = conn.execute("""
+        SELECT c.quantity, p.price
+        FROM carts c
+        JOIN products p ON c.pID = p.pID
+        WHERE c.userID = ?
+    """, (user_id,)).fetchall()
+    coupon_row = conn.execute(
+        "SELECT coupon_5_count, coupon_10_count FROM users WHERE userID = ?",
+        (user_id,)
+    ).fetchone()
+    conn.close()
+
+    subtotal = sum(item["quantity"] * item["price"] for item in cart_items)
+    # 適用条件: 最低購入金額、かつ選択券の保有数
+    if selected_coupon and subtotal < 2000:
+        flash("引き券は購入金額が2,000円以上のときに使用できます。")
+        session.pop("discount_coupon", None)
+        return redirect(url_for("checkout"))
+
+    if selected_coupon == COUPON_10 and (not coupon_row or coupon_row["coupon_10_count"] <= 0):
+        flash("10%引き券を所持していません。")
+        session.pop("discount_coupon", None)
+        return redirect(url_for("checkout"))
+
+    if selected_coupon == COUPON_5 and (not coupon_row or coupon_row["coupon_5_count"] <= 0):
+        flash("5%引き券を所持していません。")
+        session.pop("discount_coupon", None)
+        return redirect(url_for("checkout"))
+
+    if selected_coupon:
+        session["discount_coupon"] = selected_coupon
+    else:
+        session.pop("discount_coupon", None)
+    return redirect(url_for("checkout"))
 
 
 # ---------------------------------------------------------
 #  配送について / 返金について / お問い合わせ
 #  ※URLが /templates/pages/... になっていたので、普通のルートに修正
 # ---------------------------------------------------------
-@app.route("/about_delivery")
+@app.route("/information/about_delivery")
 def about_delivery():
-    return render_template("pages/about_delivery.html")
+    return render_template("pages/information/about_delivery.html")
 
-
-@app.route("/refund")
+@app.route("/information/refund")
 def refund():
-    return render_template("pages/refund.html")
+    return render_template("pages/information/refund.html")
 
-
-@app.route("/info")
+@app.route("/information/info")
 def info():
-    return render_template("pages/info.html")
+    return render_template("pages/information/info.html")
 
-@app.route("/privacy_policy")
+@app.route("/information/privacy_policy")
 def privacy_policy():
-    return render_template("pages/privacy_policy.html")
+    return render_template("pages/information/privacy_policy.html")
 
-@app.route("/terms_of_service")
+@app.route("/information/terms_of_service")
 def terms_of_service():
-    return render_template("pages/terms_of_service.html")
+    return render_template("pages/information/terms_of_service.html")
 
+@app.route("/information/site_overview")
+def site_overview():
+    return render_template("pages/information/site_overview.html")
+
+
+# ---------------------------------------------------------
+#  マイページ
+# ---------------------------------------------------------
+@app.route("/mypage")
+def mypage():
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("ログインが必要です。")
+        return redirect(url_for("login"))
+
+    conn = get_db()
+    user = conn.execute(
+        """
+        SELECT
+            userID,
+            name,
+            phone,
+            email,
+            DATE(created_at) AS created_date,
+            user_icon,
+            gacha_count,
+            coupon_5_count,
+            coupon_10_count
+        FROM users
+        WHERE userID = ?
+        """,
+        (user_id,)
+    ).fetchone()
+    order_count = conn.execute(
+        "SELECT COUNT(*) AS cnt FROM orders WHERE userID = ?",
+        (user_id,)
+    ).fetchone()["cnt"]
+    order_history = conn.execute(
+        """
+        SELECT
+            o.orderID,
+            DATE(o.created_at) AS ordered_date,
+            o.total,
+            COALESCE(SUM(oi.quantity), 0) AS item_count
+        FROM orders o
+        LEFT JOIN order_items oi ON oi.orderID = o.orderID
+        WHERE o.userID = ?
+        GROUP BY o.orderID
+        ORDER BY o.created_at DESC
+        """,
+        (user_id,)
+    ).fetchall()
+    conn.close()
+
+    return render_template(
+        "pages/mypage.html",
+        user=user,
+        order_count=order_count,
+        order_history=order_history,
+    )
+
+@app.route("/mypage/icons", methods=["GET", "POST"])
+def mypage_icons():
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("ログインが必要です。")
+        return redirect(url_for("login"))
+
+    icon_choices = [
+        "user-icons/user-icon1.webp",
+        "user-icons/user-icon2.webp",
+        "user-icons/user-icon3.webp",
+        "user-icons/user-icon4.webp",
+        "user-icons/user-icon5.webp",
+        "user-icons/user-icon6.webp",
+    ]
+
+    conn = get_db()
+    if request.method == "POST":
+        selected_icon = request.form.get("user_icon")
+        if selected_icon not in icon_choices:
+            flash("アイコンを選択してください。")
+            conn.close()
+            return redirect(url_for("mypage_icons"))
+
+        conn.execute(
+            "UPDATE users SET user_icon = ? WHERE userID = ?",
+            (selected_icon, user_id)
+        )
+        conn.commit()
+        session["user_icon"] = selected_icon
+        conn.close()
+        flash("アイコンを更新しました。")
+        return redirect(url_for("mypage"))
+
+    user = conn.execute(
+        "SELECT userID, name, user_icon FROM users WHERE userID = ?",
+        (user_id,)
+    ).fetchone()
+    conn.close()
+
+    return render_template(
+        "pages/mypage_icons.html",
+        user=user,
+        icon_choices=icon_choices,
+    )
 
 
 # ---------------------------------------------------------
@@ -569,29 +898,50 @@ def checkout_confirm():
         conn.close()
         return redirect(url_for("cart"))
 
-    # ===== 在庫チェック（最重要）=====
-    for item in cart_items:
-        if item["quantity"] > item["stock"]:
-            conn.close()
-            flash(f"{item['pName']} の在庫が不足しています（残り {item['stock']} 個）")
-            return redirect(url_for("cart"))
+    # 引き券確認（2,000 円以上で所持券がある場合のみ）
+    # 在庫はカート投入時に予約済みのため、ここではクーポン反映と注文確定が中心
+    discount_coupon = session.get("discount_coupon")
+    subtotal = sum(item["quantity"] * item["price"] for item in cart_items)
+    total = subtotal
+    used_coupon = None
 
-    # 割引券確認
-    discount_coupon = session.pop("discount_coupon", None)
-    total = sum(item["quantity"] * item["price"] for item in cart_items)
+    coupon_row = conn.execute(
+        "SELECT coupon_5_count, coupon_10_count FROM users WHERE userID = ?",
+        (user_id,)
+    ).fetchone()
+    if subtotal >= 2000:
+        if discount_coupon == COUPON_10 and coupon_row and coupon_row["coupon_10_count"] > 0:
+            total = int(subtotal * 0.9)
+            used_coupon = COUPON_10
+        elif discount_coupon == COUPON_5 and coupon_row and coupon_row["coupon_5_count"] > 0:
+            total = int(subtotal * 0.95)
+            used_coupon = COUPON_5
 
-    if discount_coupon == "10%引き券":
-        total = int(total * 0.9)
-    elif discount_coupon == "5%引き券":
-        total = int(total * 0.95)
+    if used_coupon == COUPON_10:
+        # 利用確定した券だけ消費する
+        conn.execute(
+            "UPDATE users SET coupon_10_count = coupon_10_count - 1 WHERE userID = ?",
+            (user_id,)
+        )
+    elif used_coupon == COUPON_5:
+        conn.execute(
+            "UPDATE users SET coupon_5_count = coupon_5_count - 1 WHERE userID = ?",
+            (user_id,)
+        )
 
-    # ===== ガチャ回数付与 =====
-    bonus = total // 5000
-    if bonus > 0:
+    if total < 0:
+        total = 0
+
+    # ===== 購入金額 3,000 円ごとに わくわく券を付与 =====
+    gacha_reward = total // 3000
+    if gacha_reward > 0:
         conn.execute(
             "UPDATE users SET gacha_count = gacha_count + ? WHERE userID = ?",
-            (bonus, user_id)
+            (gacha_reward, user_id)
         )
+
+    # 使った引き券選択をクリア
+    session.pop("discount_coupon", None)
 
     # ===== 注文登録 =====
     cursor = conn.execute("""
@@ -600,25 +950,20 @@ def checkout_confirm():
     """, (user_id, total))
     order_id = cursor.lastrowid
 
-    # ===== 注文明細 + 在庫減算 =====
+    # ===== 注文明細登録 =====
+    # 価格は購入時点の単価を保存し、商品マスタの後続更新の影響を受けないようにする
     for item in cart_items:
-        conn.execute("""
-            INSERT INTO order_items (orderID, pID, quantity, price)
-            VALUES (?, ?, ?, ?)
-        """, (order_id, item["pID"], item["quantity"], item["price"]))
-
-        # 🔽 在庫を減らす
-        conn.execute("""
-            UPDATE products
-            SET stock = stock - ?
-            WHERE pID = ?
-        """, (item["quantity"], item["pID"]))
+        conn.execute(
+            "INSERT INTO order_items (orderID, pID, quantity, price) VALUES (?, ?, ?, ?)",
+            (order_id, item["pID"], item["quantity"], item["price"])
+        )
 
     # カート削除
     conn.execute("DELETE FROM carts WHERE userID = ?", (user_id,))
     conn.commit()
 
     # ===== メール送信 =====
+    # メール送信失敗時のリトライ/非同期化は今後の改善ポイント
     user_email_row = conn.execute(
         "SELECT email FROM users WHERE userID = ?",
         (user_id,)
@@ -633,7 +978,7 @@ def checkout_confirm():
         <tr>
             <td>{item['pName']}</td>
             <td style='text-align:center'>{item['quantity']}</td>
-            <td style='text-align:right'>¥{item['price'] * item['quantity']}</td>
+            <td style='text-align:right'>¥{format_yen(item['price'] * item['quantity'])}</td>
         </tr>
         """
 
@@ -644,7 +989,7 @@ def checkout_confirm():
         <tr><th>商品名</th><th>数量</th><th>価格</th></tr>
         {rows}
     </table>
-    <p>合計: <strong>¥{total}</strong></p>
+    <p>合計: <strong>¥{format_yen(total)}</strong></p>
     """
 
     if user_email:
@@ -703,7 +1048,25 @@ def admin_stock():
 #  管理：商品追加
 # ---------------------------------------------------------
 def allowed_file(filename):
+    # 拡張子ベースの簡易判定（厳密な MIME 検証は未実装）
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def save_uploaded_product_image(image_file):
+    filename = secure_filename(image_file.filename)
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    root, ext = os.path.splitext(filename)
+    candidate = filename
+    save_path = os.path.join(app.config["UPLOAD_FOLDER"], candidate)
+    counter = 1
+    # 同名ファイル衝突を回避（foo.webp -> foo_1.webp ...）
+    while os.path.exists(save_path):
+        candidate = f"{root}_{counter}{ext}"
+        save_path = os.path.join(app.config["UPLOAD_FOLDER"], candidate)
+        counter += 1
+
+    image_file.save(save_path)
+    return candidate
 
 
 @app.route("/products/add", methods=["GET", "POST"])
@@ -713,14 +1076,16 @@ def add_product():
         tagID = request.form.get("tagID")
         pName = request.form["pName"]
         price = request.form["price"]
-        pDescription = request.form["pDescription"]
+        pDescription = request.form.get("pDescription", "")
+        pDescription = pDescription.replace("\r\n", "\n").replace("/n", "\n").replace("\\n", "\n")
         country = request.form["country"]
 
         image_file = request.files.get("image")
-        if image_file and allowed_file(image_file.filename):
-            filename = secure_filename(image_file.filename)
-            save_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
-            image_file.save(save_path)
+        if image_file and image_file.filename:
+            if not allowed_file(image_file.filename):
+                conn.close()
+                return "画像形式は jpg / jpeg / png / webp のみ対応です。", 400
+            filename = save_uploaded_product_image(image_file)
         else:
             filename = None
 
@@ -754,9 +1119,16 @@ def edit_product(pID):
         tagID = request.form["tagID"]
         pName = request.form["pName"]
         price = request.form["price"]
-        pDescription = request.form["pDescription"]
+        pDescription = request.form.get("pDescription", "")
+        pDescription = pDescription.replace("\r\n", "\n").replace("/n", "\n").replace("\\n", "\n")
         country = request.form["country"]
-        image = request.form["image"]
+        image = product_row["image"] if product_row else None
+        image_file = request.files.get("image_file")
+        if image_file and image_file.filename:
+            if not allowed_file(image_file.filename):
+                conn.close()
+                return "画像形式は jpg / jpeg / png / webp のみ対応です。", 400
+            image = save_uploaded_product_image(image_file)
 
         conn.execute("""
             UPDATE products
@@ -782,7 +1154,25 @@ def edit_product(pID):
 @app.route("/products/delete/<int:pID>", methods=["POST"])
 def delete_product(pID):
     conn = get_db()
+    row = conn.execute(
+        "SELECT image FROM products WHERE pID=?",
+        (pID,)
+    ).fetchone()
+
     conn.execute("DELETE FROM products WHERE pID=?", (pID,))
+
+    image_filename = row["image"] if row else None
+    if image_filename:
+        in_use_count = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM products WHERE image=?",
+            (image_filename,)
+        ).fetchone()["cnt"]
+        if in_use_count == 0:
+            # 他商品で参照されなくなった画像だけ物理削除
+            image_path = os.path.join(app.config["UPLOAD_FOLDER"], image_filename)
+            if os.path.isfile(image_path):
+                os.remove(image_path)
+
     conn.commit()
     conn.close()
     return redirect(url_for("admin_stock"))
@@ -792,11 +1182,22 @@ def delete_product(pID):
 # ---------------------------------------------------------
 @app.route("/search")
 def search_page():
-    return render_template("pages/search.html")
+    # サーバーサイド検索（初期表示時は結果なし）
+    q = request.args.get("q", "").strip()
+
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT * FROM products WHERE pName LIKE ?",
+        (f"%{q}%",)
+    ).fetchall() if q else []
+    conn.close()
+
+    return render_template("pages/search.html", q=q, results=rows)
 
 
 @app.route("/api/search")
 def search():
+    # オートコンプリート用 API（軽量レスポンス）
     keyword = request.args.get("keyword", "").strip()
     print("keyword:", keyword)
 
@@ -822,17 +1223,10 @@ def search():
 def game():
     return render_template("pages/game.html")
 
-# じゃんけん（とりあえずページだけ。後で実装）
+# じゃんけん
 @app.route("/janken")
 def janken():
     return render_template("pages/game-janken.html")
-
-# サイト概要
-
-
-@app.route("/site_overview")
-def site_overview():
-    return render_template("pages/site_overview.html")
 
 
 # =========================================================
