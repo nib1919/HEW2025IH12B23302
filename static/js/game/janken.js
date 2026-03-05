@@ -204,7 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         resultMessageEl.textContent = finalMessage;
         gameStatusEl.textContent = finalMessage;
-        roundRestartWrap.style.display = "block";
+        roundRestartWrap.style.display = "flex";
     }
 
     // =========================
