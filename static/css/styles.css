@@ -479,6 +479,7 @@ main h1 {
 .wave-noren {
   transform-origin: center top;
   will-change: transform;
+  transition: none;
 }
 
 .main-visual-bar {
