@@ -11,13 +11,17 @@ from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_mail import Mail, Message
 from flask import request
+from dotenv import load_dotenv
+
+# .env から環境変数を読み込む（.env はGit管理対象外）
+load_dotenv()
 
 
 # =========================================================
 #  Flaskアプリ設定
 # =========================================================
 app = Flask(__name__)
-app.secret_key = "secret-key"  # セッション用キー（本番では環境変数にする）
+app.secret_key = os.environ.get("SECRET_KEY", "dev-only-secret-key")  # セッション用キー（.env で設定）
 
 
 def format_yen(value):
@@ -36,14 +40,14 @@ def yen_filter(value):
 
 # =========================================================
 #  Flask-Mail 設定（注文確認メール用）
-#  ※本番運用ではパスワード等は.env/環境変数で管理推奨
+#  ※接続情報・パスワードは .env（環境変数）から読み込む
 # =========================================================
-app.config["MAIL_SERVER"] = "smtp.gmail.com"
-app.config["MAIL_PORT"] = 587
-app.config["MAIL_USE_TLS"] = True
-app.config["MAIL_USERNAME"] = "noywwsabu@gmail.com"
-app.config["MAIL_PASSWORD"] = "dhiozismlhyrdvvp"
-app.config["MAIL_DEFAULT_SENDER"] = "noywwsabu@gmail.com"
+app.config["MAIL_SERVER"] = os.environ.get("MAIL_SERVER", "smtp.gmail.com")
+app.config["MAIL_PORT"] = int(os.environ.get("MAIL_PORT", "587"))
+app.config["MAIL_USE_TLS"] = os.environ.get("MAIL_USE_TLS", "True").lower() == "true"
+app.config["MAIL_USERNAME"] = os.environ.get("MAIL_USERNAME")
+app.config["MAIL_PASSWORD"] = os.environ.get("MAIL_PASSWORD")
+app.config["MAIL_DEFAULT_SENDER"] = os.environ.get("MAIL_DEFAULT_SENDER")
 
 mail = Mail(app)
 

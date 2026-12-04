@@ -69,3 +69,10 @@ Network Trash Folder
 Temporary Items
 .apdisk
 .db
+
+# =======================================
+# Secrets / 環境変数（コミットしない）
+# =======================================
+.env
+.env.*
+!.env.example
